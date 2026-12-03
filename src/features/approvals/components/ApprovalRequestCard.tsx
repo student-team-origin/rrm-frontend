@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Button,
   Card,
   CardActions,
@@ -9,6 +10,7 @@ import {
   Typography,
 } from '@mui/material';
 import { formatDateTimeRange } from '../../../shared/utils/formatDate';
+import { design } from '../../../theme';
 import { ApprovalHistory } from '../../reservations/components/ApprovalHistory';
 import { ReservationStatusChip } from '../../reservations/components/ReservationStatusChip';
 import type { ApprovalRequest, DecisionKind } from '../types';
@@ -38,27 +40,63 @@ export function ApprovalRequestCard({
   const label = `${resourceName}, ${interval}`;
   const isOwnRequest = currentUserId !== undefined && request.solicitantId === currentUserId;
 
+  const applicant = request.solicitant?.nume ?? `Solicitantul #${request.solicitantId}`;
+  const initials = applicant
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('');
+
   return (
-    <Card variant="outlined" component="article" aria-label={`Cerere ${label}`}>
+    <Card
+      variant="outlined"
+      component="article"
+      aria-label={`Cerere ${label}`}
+      sx={{ borderRadius: `${design.surfaceRadius}px` }}
+    >
       <CardContent>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={1}
-          sx={{ mb: 1, justifyContent: 'space-between', alignItems: { sm: 'center' } }}
-        >
-          <Typography variant="h6" component="h2">
-            {resourceName}
-          </Typography>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flex: 1, minWidth: 0 }}>
+            <Avatar
+              sx={{
+                width: design.markSize,
+                height: design.markSize,
+                bgcolor: design.highlight,
+                color: 'primary.main',
+                typography: 'body2',
+              }}
+            >
+              {initials}
+            </Avatar>
+            <Stack sx={{ minWidth: 0 }}>
+              <Typography variant="subtitle2">{applicant}</Typography>
+              <Typography variant="caption" color="text.secondary">
+                Grantul #{request.grantId ?? '—'}
+              </Typography>
+            </Stack>
+          </Stack>
+          <Stack
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              bgcolor: { xs: design.tableHeader, md: 'transparent' },
+              p: { xs: 1.5, md: 0 },
+              borderRadius: 1,
+            }}
+          >
+            <Typography variant="subtitle2" component="h2">
+              {resourceName}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {interval} · {request.oreSolicitate ?? '—'} ore
+            </Typography>
+          </Stack>
           <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
             {onDecide && level && <Chip label={level} size="small" variant="outlined" />}
             {request.stare && <ReservationStatusChip status={request.stare} />}
           </Stack>
         </Stack>
-        <Typography>{interval}</Typography>
-        <Typography color="text.secondary">
-          {request.solicitant?.nume ?? `Solicitantul #${request.solicitantId}`} ·{' '}
-          {request.oreSolicitate ?? '—'} ore · grantul #{request.grantId}
-        </Typography>
         {request.scop && <Typography sx={{ mt: 1 }}>{request.scop}</Typography>}
         <Divider sx={{ my: 1.5 }} />
         <ApprovalHistory approvals={request.aprobari ?? []} status={request.stare} />
@@ -71,20 +109,23 @@ export function ApprovalRequestCard({
         </CardActions>
       )}
       {onDecide && !isOwnRequest && (
-        <CardActions sx={{ justifyContent: 'flex-end', px: 2, pb: 2 }}>
-          <Button
-            color="error"
-            aria-label={`Respinge cererea ${label}`}
-            onClick={() => onDecide(request, 'reject')}
-          >
-            Respinge
-          </Button>
+        <CardActions sx={{ flexWrap: 'wrap', gap: 1, justifyContent: 'flex-end', px: 2, pb: 2 }}>
           <Button
             variant="contained"
+            sx={{ flexGrow: { xs: 1, sm: 0 } }}
             aria-label={`Aprobă cererea ${label}`}
             onClick={() => onDecide(request, 'approve')}
           >
             Aprobă
+          </Button>
+          <Button
+            variant="outlined"
+            color="inherit"
+            sx={{ flexGrow: { xs: 1, sm: 0 } }}
+            aria-label={`Respinge cererea ${label}`}
+            onClick={() => onDecide(request, 'reject')}
+          >
+            Respinge
           </Button>
         </CardActions>
       )}

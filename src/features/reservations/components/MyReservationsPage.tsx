@@ -1,15 +1,18 @@
+import AddIcon from '@mui/icons-material/Add';
 import {
   Alert,
   Box,
   Button,
   LinearProgress,
   MenuItem,
+  Paper,
   Snackbar,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
 import { useMemo, type ChangeEvent } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { toApiError } from '../../../api/client';
 import { reservationStatusLabels } from '../../../theme';
 import { useMyReservations } from '../hooks/useMyReservations';
@@ -54,9 +57,19 @@ export function MyReservationsPage() {
         spacing={2}
         sx={{ mb: 2, justifyContent: 'space-between', alignItems: { sm: 'center' } }}
       >
-        <Typography variant="h4" component="h1">
-          Rezervările mele
-        </Typography>
+        <Box>
+          <Typography variant="h4" component="h1">
+            Rezervările mele
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Urmărește cererile și istoricul rezervărilor.
+          </Typography>
+        </Box>
+        <Button component={RouterLink} to="/resources" variant="contained" startIcon={<AddIcon />}>
+          Rezervare nouă
+        </Button>
+      </Stack>
+      <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
         <TextField
           select
           label="Stare"
@@ -72,7 +85,7 @@ export function MyReservationsPage() {
             </MenuItem>
           ))}
         </TextField>
-      </Stack>
+      </Paper>
 
       {query.isError ? (
         <Alert

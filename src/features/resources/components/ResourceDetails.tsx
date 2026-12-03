@@ -1,4 +1,5 @@
 import { Box, Paper, Typography } from '@mui/material';
+import { design } from '../../../theme';
 import type { Laboratory, Resource } from '../types';
 
 /** Textul afișat pentru un câmp necompletat. */
@@ -29,7 +30,15 @@ export function ResourceDetails({ resource, laboratory }: ResourceDetailsProps) 
   ];
 
   return (
-    <Paper component="section" aria-label="Datele resursei" variant="outlined" sx={{ p: 2, mb: 3 }}>
+    <Paper
+      component="section"
+      aria-label="Datele resursei"
+      variant="outlined"
+      sx={{ p: 2.5, borderRadius: `${design.surfaceRadius}px` }}
+    >
+      <Typography variant="subtitle1" component="h2" fontWeight={600} sx={{ mb: 2 }}>
+        Specificații tehnice
+      </Typography>
       <Box
         component="dl"
         sx={{

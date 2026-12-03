@@ -1,9 +1,19 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import { Alert, Button, LinearProgress, Snackbar, Stack, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  LinearProgress,
+  Paper,
+  Snackbar,
+  Stack,
+  Typography,
+} from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { getHttpStatus, toApiError } from '../../../api/client';
+import { design } from '../../../theme';
 import { NewReservationDialog } from '../../reservations/components/NewReservationDialog';
 import type { ReservationDraft } from '../../reservations/components/NewReservationForm';
 import { useLabs } from '../hooks/useLabs';
@@ -12,6 +22,7 @@ import { parseResourceId } from '../utils/resourcePaths';
 import { AvailabilityLegend } from './AvailabilityLegend';
 import { ResourceAvailabilityPanel } from './ResourceAvailabilityPanel';
 import { ResourceDetails } from './ResourceDetails';
+import { ResourceIllustration } from './ResourceIllustration';
 import { ResourceStatusChip } from './ResourceStatusChip';
 
 /** Mesajul pentru o resursă inexistentă (id greșit în URL sau resursă ștearsă). */
@@ -98,33 +109,79 @@ export function ResourceDetailPage() {
           </Typography>
           {resource.stare && <ResourceStatusChip status={resource.stare} />}
         </Stack>
-        {isBookable && (
-          <Button
-            variant="contained"
-            startIcon={<EventAvailableIcon />}
-            onClick={() => setDraft({})}
-          >
-            Rezervă
-          </Button>
-        )}
       </Stack>
 
-      <ResourceDetails resource={resource} laboratory={laboratory} />
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 7fr) minmax(0, 4fr)' },
+          gap: 2.5,
+          alignItems: 'start',
+        }}
+      >
+        <Stack spacing={2} sx={{ minWidth: 0 }}>
+          {resource.denumire === 'Braț robotic UR5' && <ResourceIllustration />}
+          <Stack
+            component="nav"
+            direction="row"
+            spacing={1}
+            aria-label="Secțiunile resursei"
+            sx={{ borderBottom: 1, borderColor: 'divider' }}
+          >
+            <Button href="#resursa-date">Detalii</Button>
+            <Button href="#resursa-disponibilitate">Disponibilitate</Button>
+          </Stack>
+          <Box id="resursa-date" sx={{ scrollMarginTop: design.topbarHeight + 16 }}>
+            <ResourceDetails resource={resource} laboratory={laboratory} />
+          </Box>
+        </Stack>
+        <Paper
+          component="aside"
+          variant="outlined"
+          sx={{ p: 2.5, borderRadius: `${design.surfaceRadius}px`, gridRow: { xs: 1, lg: 'auto' } }}
+        >
+          <Stack spacing={1.5}>
+            <Typography variant="h6" component="h2">
+              Rezervă această resursă
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {isBookable
+                ? 'Alege intervalul și grantul pentru cererea de rezervare.'
+                : 'Resursa nu acceptă rezervări în starea curentă.'}
+            </Typography>
+            {isBookable && (
+              <Button
+                variant="contained"
+                startIcon={<EventAvailableIcon />}
+                onClick={() => setDraft({})}
+              >
+                Rezervă
+              </Button>
+            )}
+          </Stack>
+        </Paper>
+      </Box>
 
-      <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
-        Disponibilitate
-      </Typography>
-      {isBookable && (
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          Selectează în calendar un interval liber ca să-l rezervi.
+      <Box
+        component="section"
+        id="resursa-disponibilitate"
+        sx={{ mt: 2, scrollMarginTop: design.topbarHeight + 16 }}
+      >
+        <Typography variant="h5" component="h2" sx={{ mb: 1 }}>
+          Disponibilitate
         </Typography>
-      )}
-      <ResourceAvailabilityPanel
-        resourceId={resourceId}
-        resource={resource}
-        onSelectInterval={isBookable ? setDraft : undefined}
-      />
-      <AvailabilityLegend />
+        {isBookable && (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Selectează în calendar un interval liber ca să-l rezervi.
+          </Typography>
+        )}
+        <ResourceAvailabilityPanel
+          resourceId={resourceId}
+          resource={resource}
+          onSelectInterval={isBookable ? setDraft : undefined}
+        />
+        <AvailabilityLegend />
+      </Box>
 
       {draft && (
         <NewReservationDialog

@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import type { ChangeEvent } from 'react';
 import type { Reservation } from '../types';
+import { design } from '../../../theme';
 import { ReservationRow } from './ReservationRow';
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
@@ -42,9 +43,31 @@ export function ReservationTable(props: ReservationTableProps) {
     `Resursa #${reservation.resursaId ?? '—'}`;
 
   return (
-    <Paper variant="outlined">
+    <Paper
+      variant="outlined"
+      sx={{ borderRadius: `${design.surfaceRadius}px`, overflow: 'hidden' }}
+    >
       <TableContainer>
-        <Table size="small" aria-label="Rezervările mele">
+        <Table
+          size="small"
+          aria-label="Rezervările mele"
+          sx={{
+            '& thead': { display: { xs: 'none', sm: 'table-header-group' } },
+            '& tbody tr': {
+              display: { xs: 'grid', sm: 'table-row' },
+              gridTemplateColumns: 'minmax(0, 1fr) auto',
+              borderBottom: { xs: 1, sm: 0 },
+              borderColor: 'divider',
+              py: { xs: 1, sm: 0 },
+            },
+            '& tbody td': {
+              display: { xs: 'block', sm: 'table-cell' },
+              border: { xs: 0, sm: undefined },
+              py: { xs: 0.75, sm: undefined },
+            },
+            '& tbody td:first-of-type, & tbody td:last-of-type': { gridColumn: '1 / -1' },
+          }}
+        >
           <TableHead>
             <TableRow>
               {COLUMNS.map((column) => (
