@@ -13,7 +13,7 @@ Interfața web (SPA) pentru **Research Resource Manager**: platforma de rezervar
 - Backend: `../rrm-backend` (Java 21 + Spring Boot), API la `http://localhost:8080/api/v1`
 - Organizație: https://github.com/student-team-origin
 - Confluence (spațiul proiectului): PRD, _Document de Arhitectură_, _Ghid de Dezvoltare_
-- Design: wireframe-urile și prototipul din Figma (link în Documentul de Arhitectură)
+- Design: [DESIGN.md](DESIGN.md) conține regulile vizuale și referințele către frame-urile din Figma.
 
 ## Stack
 
@@ -54,7 +54,8 @@ Interfața web (SPA) pentru **Research Resource Manager**: platforma de rezervar
     ```
     Pointerul submodulului și `schema.d.ts` intră în același commit.
   - Dacă `api-contract/` e gol după clonare: `git submodule update --init`.
-- Pentru ecrane și fluxuri urmează prototipul Figma și diagrama de activități din Confluence.
+- **Citește [DESIGN.md](DESIGN.md) înainte de orice modificare vizuală în `rrm-frontend`.** Urmează frame-urile Figma indicate pentru ecrane, culori, tipografie, spațiere și comportamentul adaptiv. Reutilizează tema MUI și componentele existente. Dacă introduci o regulă vizuală comună sau o resursă de identitate, documenteaz-o în `DESIGN.md`.
+- Pentru fluxurile aplicației, urmează diagrama de activități din Confluence.
 
 ---
 

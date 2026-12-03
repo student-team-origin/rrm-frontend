@@ -1,6 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
 import { Alert, Box, Button, LinearProgress, Snackbar, Stack, Typography } from '@mui/material';
 import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toApiError } from '../../../api/client';
 import { useCurrentUser } from '../../auth/hooks/useCurrentUser';
 import { canManageAnyLaboratory, canManageLaboratory } from '../../auth/permissions';
@@ -22,7 +23,13 @@ import { ResourceTable } from './ResourceTable';
  * doar pentru Administrator și pentru Responsabilul laboratorului resursei (TO-75).
  */
 export function ResourcesPage() {
-  const filterState = useResourceFilters();
+  const [params] = useSearchParams();
+  const query = params.get('q')?.trim() ?? '';
+  return <ResourcesCatalog key={query} initialQuery={query} />;
+}
+
+function ResourcesCatalog({ initialQuery }: { initialQuery: string }) {
+  const filterState = useResourceFilters(initialQuery);
   const resourcesQuery = useResources(filterState.params);
   const labsQuery = useLabs();
   const categoriesQuery = useResourceCategories();

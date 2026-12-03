@@ -39,17 +39,53 @@ export const reservationStatusLabels: Record<ReservationStatus, string> = {
   AnulataAutomat: 'Anulată automat',
 };
 
+/** Valori preluate din pagina Prototype 2 a fișierului Figma. */
+export const design = {
+  navy: '#11213c',
+  brandGradient: 'linear-gradient(124.56deg, #11213c 14.286%, #1d5fd8 85.714%)',
+  brandOverlay: 'rgba(255,255,255,0.12)',
+  brandText: '#c3d0e8',
+  sidebarText: '#c3cbd8',
+  sidebarActive: '#1e3a6e',
+  sidebarActiveText: '#cfe0ff',
+  sidebarSurface: '#192a48',
+  sidebarAccent: '#7fb0ff',
+  sidebarMuted: '#8c9ab2',
+  inputBorder: '#d0d5dd',
+  highlight: '#e8f0fe',
+  sidebarWidth: 248,
+  topbarHeight: 64,
+  searchHeight: 36,
+  searchWidth: 440,
+  authWidth: 440,
+  brandHeadingWidth: 500,
+  brandDescriptionWidth: 460,
+  markSize: 36,
+  authControlHeight: 46,
+} as const;
+
 export const theme = createTheme({
   palette: {
-    primary: { main: '#0b5cad' },
+    primary: { main: '#1d5fd8' },
     secondary: { main: '#00897b' },
-    background: { default: '#f5f7fa' },
+    background: { default: '#f3f4f6', paper: '#fff' },
+    text: { primary: '#12213c', secondary: '#5d687b' },
+    divider: '#dcdfe5',
   },
-  shape: { borderRadius: 8 },
+  shape: { borderRadius: 10 },
   typography: {
-    fontFamily: '"Roboto", "Helvetica Neue", Arial, sans-serif',
+    fontFamily: '"Inter Variable", Inter, system-ui, sans-serif',
+    h1: { fontSize: '2rem', lineHeight: 1.25, letterSpacing: '-0.02em', fontWeight: 700 },
+    h2: { fontSize: '2.625rem', lineHeight: 1.21, letterSpacing: '-0.02em', fontWeight: 700 },
+    h4: { fontWeight: 700 },
+    h6: { fontSize: '1.125rem', fontWeight: 600 },
+    subtitle2: { fontWeight: 600 },
+    button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
     MuiButton: { defaultProps: { disableElevation: true } },
+    MuiOutlinedInput: {
+      styleOverrides: { notchedOutline: { borderColor: design.inputBorder } },
+    },
   },
 });

@@ -1,16 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import LoginIcon from '@mui/icons-material/Login';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CircularProgress,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useLocation, useNavigate, type Location } from 'react-router-dom';
@@ -21,6 +10,9 @@ import {
   toApiError,
   wasSessionExpired,
 } from '../../../api/client';
+import { design } from '../../../theme';
+import { LoginBrandPanel } from './LoginBrandPanel';
+import { LoginForm } from './LoginForm';
 import { useLogin } from '../hooks/useLogin';
 import { loginSchema, type LoginFormValues } from '../schemas';
 
@@ -59,7 +51,6 @@ export function LoginPage() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', parola: '' },
   });
-  const { errors, isSubmitting } = form.formState;
 
   const from = (location.state as LoginLocationState)?.from;
   const target = from ? `${from.pathname}${from.search}` : DEFAULT_PAGE;
@@ -85,66 +76,76 @@ export function LoginPage() {
     return <Navigate to={target} replace />;
   }
 
+  if (twoFactorRequired) {
+    return (
+      <Box
+        component="main"
+        sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', p: 2 }}
+      >
+        <Stack
+          spacing={2}
+          sx={{
+            width: '100%',
+            maxWidth: design.authWidth,
+            p: { xs: 3, sm: 5 },
+            bgcolor: 'background.paper',
+            border: 1,
+            borderColor: 'divider',
+            borderRadius: 2,
+            boxShadow: 1,
+          }}
+        >
+          <Box
+            sx={{
+              bgcolor: design.highlight,
+              borderRadius: 1,
+              p: 1.5,
+              width: 'fit-content',
+              display: 'grid',
+            }}
+          >
+            <img src="/figma/shield.svg" alt="" />
+          </Box>
+          <Typography variant="h5" component="h1" fontWeight={700}>
+            Verificare în doi pași
+          </Typography>
+          <Alert severity="info">{TWO_FACTOR_PENDING_MESSAGE}</Alert>
+          <Button onClick={() => setTwoFactorRequired(false)} sx={{ alignSelf: 'flex-start' }}>
+            Înapoi la login
+          </Button>
+        </Stack>
+      </Box>
+    );
+  }
+
   return (
     <Box
-      component="main"
       sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: 'background.default',
-        p: 2,
+        minHeight: '100dvh',
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 620fr) minmax(0, 820fr)' },
+        gridTemplateRows: { xs: 'auto 1fr', md: '1fr' },
+        bgcolor: 'background.paper',
       }}
     >
-      <Card sx={{ width: '100%', maxWidth: 420 }}>
-        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
-          <Typography variant="h5" component="h1" gutterBottom>
-            Autentificare
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            Research Resource Manager
-          </Typography>
-
-          <Stack component="form" noValidate onSubmit={handleLogin} spacing={2}>
-            {sessionExpired && <Alert severity="warning">{SESSION_EXPIRED_MESSAGE}</Alert>}
-            {submitError && <Alert severity="error">{submitError}</Alert>}
-            {twoFactorRequired && <Alert severity="info">{TWO_FACTOR_PENDING_MESSAGE}</Alert>}
-            <TextField
-              {...form.register('email')}
-              label="E-mail instituțional"
-              type="email"
-              autoComplete="username"
-              autoFocus
-              required
-              fullWidth
-              error={errors.email !== undefined}
-              helperText={errors.email?.message}
-            />
-            <TextField
-              {...form.register('parola')}
-              label="Parolă"
-              type="password"
-              autoComplete="current-password"
-              required
-              fullWidth
-              error={errors.parola !== undefined}
-              helperText={errors.parola?.message}
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              size="large"
-              disabled={isSubmitting}
-              startIcon={
-                isSubmitting ? <CircularProgress size="1em" color="inherit" /> : <LoginIcon />
-              }
-            >
-              Intră în cont
-            </Button>
-          </Stack>
-        </CardContent>
-      </Card>
+      <LoginBrandPanel />
+      <Box
+        component="main"
+        sx={{
+          display: 'grid',
+          alignItems: 'center',
+          justifyItems: 'center',
+          px: 3,
+          py: { xs: 4, md: 8 },
+        }}
+      >
+        <LoginForm
+          form={form}
+          onSubmit={handleLogin}
+          sessionNotice={sessionExpired ? SESSION_EXPIRED_MESSAGE : undefined}
+          submitError={submitError}
+        />
+      </Box>
     </Box>
   );
 }

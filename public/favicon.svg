@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0b5cad"/><text x="16" y="21" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">RRM</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#1d5fd8"/>
+  <path d="m16 6.5 8.5 4.8v9.4L16 25.5l-8.5-4.8v-9.4Z" fill="#11213c"/>
+  <path d="m16 6.5 8.5 4.8L16 16l-8.5-4.7Z" fill="#7fb0ff"/>
+  <path d="m16 6.5 8.5 4.8v9.4L16 25.5l-8.5-4.8v-9.4ZM7.5 11.3 16 16l8.5-4.7M16 16v9.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
+</svg>
