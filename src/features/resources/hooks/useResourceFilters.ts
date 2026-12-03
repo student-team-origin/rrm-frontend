@@ -15,9 +15,11 @@ const EMPTY_FILTERS: ResourceFilters = {};
  * Textul de căutare se actualizează imediat în câmp, dar ajunge în `params` abia după
  * {@link SEARCH_DEBOUNCE_MS} ms. Orice schimbare de filtru readuce lista la prima pagină.
  */
-export function useResourceFilters() {
-  const [searchText, setSearchTextState] = useState('');
-  const [filters, setFilters] = useState<ResourceFilters>(EMPTY_FILTERS);
+export function useResourceFilters(initialQuery = '') {
+  const [searchText, setSearchTextState] = useState(initialQuery);
+  const [filters, setFilters] = useState<ResourceFilters>(() =>
+    initialQuery ? { q: initialQuery } : EMPTY_FILTERS,
+  );
   const [page, setPage] = useState(0);
   const [size, setSizeState] = useState(DEFAULT_PAGE_SIZE);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
