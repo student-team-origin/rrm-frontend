@@ -1,4 +1,5 @@
 import { Chip } from '@mui/material';
+import { alpha, darken } from '@mui/material/styles';
 import { reservationStatusColors, reservationStatusLabels } from '../../../theme';
 import type { ReservationStatus } from '../types';
 
@@ -14,9 +15,9 @@ export function ReservationStatusChip({ status }: ReservationStatusChipProps) {
       label={reservationStatusLabels[status]}
       size="small"
       sx={{
-        bgcolor: color,
-        color: (theme) => theme.palette.getContrastText(color),
-        fontWeight: 'fontWeightMedium',
+        bgcolor: alpha(color, 0.12),
+        color: darken(color, 0.3),
+        fontWeight: 'fontWeightBold',
       }}
     />
   );

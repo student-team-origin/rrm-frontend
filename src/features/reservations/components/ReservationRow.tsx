@@ -1,4 +1,4 @@
-import { Button, Stack, TableCell, TableRow } from '@mui/material';
+import { Box, Button, Stack, TableCell, TableRow, Typography } from '@mui/material';
 import { formatDateTimeRange } from '../../../shared/utils/formatDate';
 import type { Reservation } from '../types';
 import { canCancel } from '../utils/reservationRules';
@@ -33,7 +33,27 @@ export function ReservationRow({
   return (
     <TableRow hover>
       <TableCell sx={{ fontWeight: 'fontWeightMedium', whiteSpace: 'nowrap' }}>
-        {resourceName}
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <Box
+            sx={{
+              display: 'grid',
+              placeItems: 'center',
+              p: 1,
+              bgcolor: 'action.selected',
+              borderRadius: 1,
+            }}
+          >
+            <img src="/figma/box.svg" alt="" />
+          </Box>
+          <Box>
+            <Typography variant="subtitle2">{resourceName}</Typography>
+            {reservation.id !== undefined && (
+              <Typography variant="caption" color="text.secondary">
+                Rezervare #{reservation.id}
+              </Typography>
+            )}
+          </Box>
+        </Stack>
       </TableCell>
       <TableCell>
         {reservation.stare ? <ReservationStatusChip status={reservation.stare} /> : '—'}

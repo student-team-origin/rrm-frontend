@@ -1,6 +1,16 @@
 import AddIcon from '@mui/icons-material/Add';
-import { Alert, Box, Button, LinearProgress, Snackbar, Stack, Typography } from '@mui/material';
-import { useMemo } from 'react';
+import {
+  Alert,
+  Box,
+  Button,
+  LinearProgress,
+  Snackbar,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toApiError } from '../../../api/client';
 import { useCurrentUser } from '../../auth/hooks/useCurrentUser';
@@ -30,6 +40,7 @@ export function ResourcesPage() {
 
 function ResourcesCatalog({ initialQuery }: { initialQuery: string }) {
   const filterState = useResourceFilters(initialQuery);
+  const [view, setView] = useState<'list' | 'grid'>('list');
   const resourcesQuery = useResources(filterState.params);
   const labsQuery = useLabs();
   const categoriesQuery = useResourceCategories();
@@ -64,6 +75,7 @@ function ResourcesCatalog({ initialQuery }: { initialQuery: string }) {
       />
     );
 
+  const total = resourcesQuery.data?.total ?? 0;
   const isRefreshing = resourcesQuery.isFetching && !resourcesQuery.isPending;
 
   return (
@@ -73,14 +85,44 @@ function ResourcesCatalog({ initialQuery }: { initialQuery: string }) {
         spacing={2}
         sx={{ mb: 2, justifyContent: 'space-between', alignItems: { sm: 'center' } }}
       >
-        <Typography variant="h4" component="h1">
-          Catalog resurse
-        </Typography>
-        {canManageResources && (
-          <Button variant="contained" startIcon={<AddIcon />} onClick={actions.openCreate}>
-            Adaugă resursă
-          </Button>
-        )}
+        <Box>
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{ typography: { xs: 'h5', sm: 'h4' }, fontWeight: 700 }}
+          >
+            Catalog resurse
+          </Typography>
+          {resourcesQuery.data && (
+            <Typography variant="body2" color="text.secondary">
+              {total} {total === 1 ? 'resursă' : 'resurse'}
+            </Typography>
+          )}
+        </Box>
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+          <ToggleButtonGroup
+            exclusive
+            value={view}
+            onChange={(_, next: typeof view | null) => {
+              if (next) setView(next);
+            }}
+            size="small"
+            aria-label="Vizualizare catalog"
+            sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+          >
+            <ToggleButton value="grid" aria-label="Grilă">
+              <img src="/figma/catalog-grid.svg" alt="" />
+            </ToggleButton>
+            <ToggleButton value="list" aria-label="Listă">
+              <img src="/figma/catalog-list.svg" alt="" />
+            </ToggleButton>
+          </ToggleButtonGroup>
+          {canManageResources && (
+            <Button variant="contained" startIcon={<AddIcon />} onClick={actions.openCreate}>
+              Adaugă resursă
+            </Button>
+          )}
+        </Stack>
       </Stack>
 
       <ResourceFilterBar
@@ -116,10 +158,11 @@ function ResourcesCatalog({ initialQuery }: { initialQuery: string }) {
             />
           )}
           <ResourceTable
+            view={view}
             resources={resourcesQuery.data?.items ?? []}
             labNames={labNames}
             isLoading={resourcesQuery.isPending}
-            total={resourcesQuery.data?.total ?? 0}
+            total={total}
             page={filterState.page}
             size={filterState.size}
             onPageChange={filterState.setPage}

@@ -1,4 +1,4 @@
-import { Alert, Stack, Typography } from '@mui/material';
+import { Alert, Paper, Stack, Typography } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
 import { useLabs } from '../hooks/useLabs';
 import { useResource } from '../hooks/useResource';
@@ -63,6 +63,8 @@ export function ResourceCalendarPage() {
             Verifică intervalele libere înainte de a trimite o cerere
           </Typography>
         </div>
+      </Stack>
+      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
         <CalendarFilters
           resources={picker.options}
           selectedResource={resource}
@@ -75,7 +77,7 @@ export function ResourceCalendarPage() {
           onResourceChange={handleResourceChange}
           onLabChange={handleLabChange}
         />
-      </Stack>
+      </Paper>
 
       {resourceId === undefined ? (
         <Alert severity="info">Alege o resursă pentru a-i vedea calendarul.</Alert>

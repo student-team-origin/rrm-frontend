@@ -47,13 +47,14 @@ export function NewReservationDialog({
       onClose={isSubmitting ? undefined : onClose}
       fullScreen={fullScreen}
       fullWidth
-      maxWidth="sm"
+      maxWidth="md"
       aria-labelledby="new-reservation-title"
     >
       <DialogTitle id="new-reservation-title">Rezervare nouă · {resourceName}</DialogTitle>
       {grants.data && grants.data.length > 0 ? (
         <NewReservationForm
           resourceId={resourceId}
+          resourceName={resourceName}
           grants={grants.data}
           draft={draft}
           onClose={onClose}

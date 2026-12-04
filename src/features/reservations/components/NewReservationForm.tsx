@@ -5,6 +5,7 @@ import {
   CircularProgress,
   DialogActions,
   DialogContent,
+  Paper,
   Stack,
 } from '@mui/material';
 import { useState } from 'react';
@@ -28,6 +29,7 @@ import {
 import { durationHours, formatHours } from '../utils/formatHours';
 import { isGrantUsable } from '../utils/grantRules';
 import { CreateReservationErrorAlert } from './CreateReservationErrorAlert';
+import { ReservationSummary } from './ReservationSummary';
 import { NewReservationFields } from './NewReservationFields';
 
 /** Intervalul cu care se deschide formularul (de regulă, cel selectat în calendar). */
@@ -35,6 +37,7 @@ export type ReservationDraft = { start?: Date; end?: Date };
 
 export type NewReservationFormProps = {
   resourceId: number;
+  resourceName: string;
   grants: Grant[];
   draft: ReservationDraft;
   onClose: () => void;
@@ -49,6 +52,7 @@ const FREE_INTERVAL_GONE_TEXT = 'Intervalul liber ales s-a terminat între timp.
 /** Conținutul și butoanele dialogului „Rezervare nouă”, cu validare și erorile 400 / 409 / 422. */
 export function NewReservationForm({
   resourceId,
+  resourceName,
   grants,
   draft,
   onClose,
@@ -116,24 +120,34 @@ export function NewReservationForm({
 
   return (
     <>
-      <DialogContent>
-        <Stack
-          component="form"
-          id="new-reservation-form"
-          noValidate
-          onSubmit={handleSubmit}
-          spacing={2}
-          sx={{ pt: 1 }}
-        >
-          {submitError && (
-            <CreateReservationErrorAlert
-              error={submitError}
-              onPickFreeInterval={handlePickFreeInterval}
-            />
-          )}
-          {notice && <Alert severity="info">{notice}</Alert>}
-          <NewReservationFields form={form} grants={grants} />
-        </Stack>
+      <DialogContent
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 3fr) minmax(0, 2fr)' },
+          gap: 2,
+          alignItems: 'start',
+        }}
+      >
+        <Paper variant="outlined" sx={{ p: 2 }}>
+          <Stack
+            component="form"
+            id="new-reservation-form"
+            noValidate
+            onSubmit={handleSubmit}
+            spacing={2}
+            sx={{ minWidth: 0 }}
+          >
+            {submitError && (
+              <CreateReservationErrorAlert
+                error={submitError}
+                onPickFreeInterval={handlePickFreeInterval}
+              />
+            )}
+            {notice && <Alert severity="info">{notice}</Alert>}
+            <NewReservationFields form={form} grants={grants} />
+          </Stack>
+        </Paper>
+        <ReservationSummary form={form} grants={grants} resourceName={resourceName} />
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={isSubmitting}>

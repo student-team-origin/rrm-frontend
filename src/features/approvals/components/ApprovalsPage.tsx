@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   LinearProgress,
+  Paper,
   Skeleton,
   Snackbar,
   Stack,
@@ -11,6 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 import { toApiError } from '../../../api/client';
+import { design } from '../../../theme';
 import { useCurrentUser } from '../../auth/hooks/useCurrentUser';
 import { useApprovals } from '../hooks/useApprovals';
 import { useApprovalsPageState } from '../hooks/useApprovalsPageState';
@@ -38,15 +40,33 @@ export function ApprovalsPage() {
 
   return (
     <>
-      <Typography variant="h4" component="h1" sx={{ mb: 2 }}>
-        Aprobări
-      </Typography>
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h4" component="h1">
+          Aprobări
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          {isPendingTab
+            ? 'Cereri care așteaptă decizia ta'
+            : 'Istoricul cererilor pe care le-ai procesat'}
+        </Typography>
+      </Box>
       <Tabs
         value={state.tab}
         onChange={(_, value: ApprovalTab) => state.setTab(value)}
         variant="scrollable"
         allowScrollButtonsMobile
-        sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}
+        sx={{
+          mb: 2,
+          p: 0.5,
+          width: 'fit-content',
+          maxWidth: '100%',
+          minHeight: 0,
+          bgcolor: design.segmentedBackground,
+          borderRadius: 1,
+          '& .MuiTabs-indicator': { display: 'none' },
+          '& .MuiTab-root': { minHeight: 0, borderRadius: 0.75, py: 0.75 },
+          '& .Mui-selected': { bgcolor: 'background.paper', color: 'text.primary' },
+        }}
       >
         {TABS.map((tab) => (
           <Tab key={tab.value} value={tab.value} label={tab.label} />
@@ -84,16 +104,27 @@ export function ApprovalsPage() {
               {current.empty}
             </Typography>
           ) : (
-            <Stack spacing={2}>
-              {requests.map((request) => (
-                <ApprovalRequestCard
-                  key={request.id}
-                  request={request}
-                  onDecide={isPendingTab ? state.openDecision : undefined}
-                  currentUserId={currentUser?.id}
-                />
-              ))}
-            </Stack>
+            <Paper
+              variant="outlined"
+              sx={{
+                p: { xs: 0, md: 2 },
+                bgcolor: { xs: 'transparent', md: 'background.paper' },
+                border: { xs: 0, md: 1 },
+                borderColor: { md: 'divider' },
+                borderRadius: `${design.surfaceRadius}px`,
+              }}
+            >
+              <Stack spacing={1.5}>
+                {requests.map((request) => (
+                  <ApprovalRequestCard
+                    key={request.id}
+                    request={request}
+                    onDecide={isPendingTab ? state.openDecision : undefined}
+                    currentUserId={currentUser?.id}
+                  />
+                ))}
+              </Stack>
+            </Paper>
           )}
         </Box>
       )}

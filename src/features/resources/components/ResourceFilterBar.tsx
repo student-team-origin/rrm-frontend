@@ -48,9 +48,16 @@ export function ResourceFilterBar({
 
   return (
     <Stack
-      direction={{ xs: 'column', md: 'row' }}
-      spacing={2}
-      sx={{ mb: 2, alignItems: { md: 'center' } }}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'repeat(2, minmax(0, 1fr))',
+          md: 'minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto',
+        },
+        gap: 1.5,
+        mb: 3,
+        '& .MuiOutlinedInput-root': { bgcolor: 'background.paper' },
+      }}
     >
       <TextField
         label="Caută"
@@ -58,7 +65,7 @@ export function ResourceFilterBar({
         size="small"
         value={searchText}
         onChange={(event) => onSearchChange(event.target.value)}
-        sx={{ flex: { md: 2 } }}
+        sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }}
         slotProps={{
           input: {
             startAdornment: (
@@ -75,7 +82,6 @@ export function ResourceFilterBar({
         size="small"
         value={filters.categorieId ?? ALL}
         onChange={(event: ChangeEvent<HTMLInputElement>) => onCategoryChange(toId(event))}
-        sx={{ flex: { md: 1 } }}
       >
         <MenuItem value={ALL}>Toate</MenuItem>
         {categories.map((category) => (
@@ -90,7 +96,6 @@ export function ResourceFilterBar({
         size="small"
         value={filters.laboratorId ?? ALL}
         onChange={(event: ChangeEvent<HTMLInputElement>) => onLabChange(toId(event))}
-        sx={{ flex: { md: 1 } }}
       >
         <MenuItem value={ALL}>Toate</MenuItem>
         {labs.map((lab) => (
@@ -105,7 +110,6 @@ export function ResourceFilterBar({
         size="small"
         value={filters.stare ?? ALL}
         onChange={handleStatusChange}
-        sx={{ flex: { md: 1 } }}
       >
         <MenuItem value={ALL}>Toate</MenuItem>
         {STATUSES.map((status) => (

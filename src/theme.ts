@@ -52,6 +52,11 @@ export const design = {
   sidebarAccent: '#7fb0ff',
   sidebarMuted: '#8c9ab2',
   inputBorder: '#d0d5dd',
+  tableHeader: '#f6f7f9',
+  segmentedBackground: '#edeff2',
+  resourceHero: '#e7f2ec',
+  surfaceRadius: 16,
+  resourceHeroHeight: 300,
   highlight: '#e8f0fe',
   sidebarWidth: 248,
   topbarHeight: 64,
@@ -83,6 +88,18 @@ export const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
+    MuiTableCell: {
+      styleOverrides: {
+        head: { backgroundColor: design.tableHeader, fontSize: '0.75rem', fontWeight: 600 },
+        body: { paddingTop: 14, paddingBottom: 14 },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: { borderRadius: design.surfaceRadius },
+        paperFullScreen: { borderRadius: 0 },
+      },
+    },
     MuiButton: { defaultProps: { disableElevation: true } },
     MuiOutlinedInput: {
       styleOverrides: { notchedOutline: { borderColor: design.inputBorder } },

@@ -96,11 +96,16 @@ export function AvailabilityCalendar({
     <Box
       sx={{
         '--fc-border-color': theme.palette.divider,
-        '--fc-today-bg-color': theme.palette.action.hover,
+        '--fc-today-bg-color': theme.palette.action.selected,
         '--fc-now-indicator-color': theme.palette.text.primary,
         '--fc-bg-event-opacity': theme.palette.action.disabledOpacity,
-        '& .fc .fc-col-header-cell': { bgcolor: 'action.hover', py: 1, fontWeight: 'medium' },
-        '& .fc .fc-timegrid-col.fc-day-today': { bgcolor: 'transparent' },
+        '& .fc .fc-col-header-cell': {
+          bgcolor: 'action.hover',
+          py: 1,
+          fontWeight: 'medium',
+          typography: 'body2',
+        },
+        '& .fc .fc-timegrid-col.fc-day-today': { bgcolor: 'action.hover' },
         '& .fc .fc-day-sat:not(.fc-col-header-cell), & .fc .fc-day-sun:not(.fc-col-header-cell)': {
           bgcolor: 'action.hover',
         },

@@ -1,4 +1,5 @@
 import { Alert, Button, LinearProgress, Paper, Typography, useTheme } from '@mui/material';
+import { design } from '../../../theme';
 import { useMemo, useState } from 'react';
 import { toApiError } from '../../../api/client';
 import { useNow } from '../hooks/useNow';
@@ -76,7 +77,13 @@ export function ResourceAvailabilityPanel({
         component="section"
         aria-label="Calendarul resursei"
         variant="outlined"
-        sx={{ position: 'relative', p: { xs: 1, md: 2 }, mb: 2 }}
+        sx={{
+          position: 'relative',
+          p: { xs: 1.5, md: 2.5 },
+          mb: 2,
+          borderRadius: `${design.surfaceRadius}px`,
+          overflow: 'hidden',
+        }}
       >
         {availability.isFetching && (
           <LinearProgress

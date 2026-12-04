@@ -31,3 +31,16 @@ Antetul caută în catalog prin parametrul URL `q`. Meniul afișează rutele act
 SVG-urile preluate din Figma sunt în `public/figma/`.
 
 Emblema ResLab din `public/favicon.svg` reprezintă o resursă de laborator printr-un cub izometric și folosește paleta ResLab. Aceeași emblemă apare în favicon, autentificare și meniul lateral. Pictograma Catalogului rămâne un simbol de navigare distinct.
+
+## Catalog, calendar, rezervări și aprobări
+
+| Ecran                        | Frame Figma                                                                                                                                                                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog                      | [Listă desktop](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-2234) · [Mobil](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-1457)             |
+| Detaliu resursă și calendar  | [Detaliu](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-613) · [Rezervare pe mobil](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-1300)       |
+| Rezervările mele și formular | [Rezervările mele](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-1852) · [Rezervare nouă](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-2057) |
+| Aprobări                     | [Desktop](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-443) · [Mobil](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-1559)                    |
+
+Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri compacte pe mobil. Detaliul resursei afișează starea, specificațiile și un calendar navigabil. Formularul de rezervare reutilizează câmpurile existente și afișează un rezumat al intervalului și grantului. Aprobările folosesc taburi segmentate, identitatea solicitantului și acțiuni contrastante.
+
+Câmpurile de tarif și cost din prototip nu sunt disponibile în contractul curent. Filtrul de disponibilitate din Catalog se adaugă când este gata TO-36. Calendarul resursei folosește disponibilitatea furnizată deja de API.
