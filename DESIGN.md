@@ -2,11 +2,11 @@
 
 [Prototipul ResLab USV · Prototype 2](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=119-2)
 
-| Ecran                  | Referință Figma                                                                                                   | Implementare                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Autentificare          | [01 · Autentificare](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-2)   | `LoginPage` și `LoginBrandPanel`                                                       |
-| Verificare în doi pași | [02 · Verificare 2FA](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-41) | Cardul folosește stilul prototipului. Introducerea și validarea codului aparțin TO-77. |
-| Meniu și antet         | [03 · Dashboard](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-67)      | `AppLayout`                                                                            |
+| Ecran                  | Referință Figma                                                                                                   | Implementare                                                                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Autentificare          | [01 · Autentificare](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-2)   | `LoginPage` și `LoginBrandPanel`                                                                                                                             |
+| Verificare în doi pași | [02 · Verificare 2FA](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-41) | Cardul adaptiv din `TwoFactorVerification` păstrează ierarhia, pictograma și acțiunile din frame. Câmpul numeric unic permite lipire și completare automată. |
+| Meniu și antet         | [03 · Dashboard](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-67)      | `AppLayout`                                                                                                                                                  |
 
 ## Stiluri MUI
 
@@ -30,7 +30,7 @@ Antetul caută în catalog prin parametrul URL `q`. Meniul afișează rutele act
 
 SVG-urile preluate din Figma sunt în `public/figma/`.
 
-Emblema ResLab din `public/favicon.svg` reprezintă o resursă de laborator printr-un cub izometric și folosește paleta ResLab. Aceeași emblemă apare în favicon, autentificare și meniul lateral. Pictograma Catalogului rămâne un simbol de navigare distinct.
+Emblema ResLab din `public/favicon.svg` folosește un microscop stilizat, alb și albastru-deschis pe fundal bleumarin. Aceeași emblemă apare în favicon, autentificare și meniul lateral. Pictograma Catalogului rămâne un simbol de navigare distinct.
 
 ## Catalog, calendar, rezervări și aprobări
 

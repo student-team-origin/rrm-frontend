@@ -16,3 +16,11 @@ export const loginSchema = z.object({
 
 /** Valorile formularului de autentificare. */
 export type LoginFormValues = z.infer<typeof loginSchema>;
+
+/** Codul are șase cifre, inclusiv eventualele zerouri de la început. */
+export const twoFactorSchema = z.object({
+  cod: z.string().regex(/^[0-9]{6}$/, 'Introdu un cod de șase cifre.'),
+  tineMinteDispozitiv: z.boolean(),
+});
+
+export type TwoFactorFormValues = z.infer<typeof twoFactorSchema>;

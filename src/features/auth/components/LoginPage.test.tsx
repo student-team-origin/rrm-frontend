@@ -4,18 +4,18 @@ import { TOKEN_STORAGE_KEY, apiClient, clearSessionExpired } from '../../../api/
 import { httpError } from '../../../api/testUtils';
 import { routes } from '../../../routes/routes';
 import { renderWithProviders } from '../../../test/renderWithProviders';
-import { getCurrentUser, login } from '../api';
-import {
-  INVALID_CREDENTIALS_MESSAGE,
-  SESSION_EXPIRED_MESSAGE,
-  TWO_FACTOR_PENDING_MESSAGE,
-} from './LoginPage';
+import { getCurrentUser, login, requestTwoFactorEmail, verifyTwoFactor } from '../api';
+import { INVALID_CREDENTIALS_MESSAGE, SESSION_EXPIRED_MESSAGE } from './LoginPage';
 
 // Catalogul (pagina de după login) cere date de la API; aici contează doar autentificarea.
 vi.mock('../../resources/api', () => ({
   getResources: () => Promise.resolve({ page: 0, size: 20, total: 0, items: [] }),
   getLabs: () => Promise.resolve([]),
   getResourceCategories: () => Promise.resolve([]),
+}));
+
+vi.mock('../../reservations/api', () => ({
+  getMyReservations: () => Promise.resolve({ page: 0, size: 20, total: 0, items: [] }),
 }));
 
 async function fillAndSubmit(email: string, parola: string) {
@@ -27,8 +27,15 @@ async function fillAndSubmit(email: string, parola: string) {
 describe('LoginPage', () => {
   beforeEach(() => {
     sessionStorage.clear();
+    const stored = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => stored.set(key, value),
+    });
     clearSessionExpired();
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it('nu trimite formularul fără e-mail și parolă', async () => {
     renderWithProviders(routes, '/login');
@@ -85,16 +92,94 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Contul este dezactivat.')).toBeInTheDocument();
   });
 
-  it('dacă se cere 2FA, afișează un mesaj și rămâne pe pagină fără token', async () => {
+  it('dacă se cere 2FA, afișează formularul fără să înceapă sesiunea', async () => {
     vi.mocked(login).mockResolvedValue({ twoFactorRequired: true, challengeId: 'ch_1' });
     renderWithProviders(routes, '/login');
 
     await fillAndSubmit('admin@usv.ro', 'parola123');
 
-    expect(await screen.findByText(TWO_FACTOR_PENDING_MESSAGE)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Verificare în doi pași' }),
+    ).toBeInTheDocument();
     expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
     expect(getCurrentUser).not.toHaveBeenCalled();
   });
+  it('verifică al doilea factor și revine la ruta protejată cerută', async () => {
+    sessionStorage.clear();
+    vi.mocked(login).mockResolvedValue({ twoFactorRequired: true, challengeId: 'ch_1' });
+    vi.mocked(verifyTwoFactor).mockResolvedValue({ accessToken: 'jwt-2fa' });
+    renderWithProviders(routes, '/reservations');
+
+    await fillAndSubmit('admin@usv.ro', 'parola123');
+    await userEvent.type(await screen.findByLabelText('Cod de verificare'), '012345');
+    await userEvent.click(screen.getByRole('button', { name: 'Verifică și continuă' }));
+
+    expect(await screen.findByRole('heading', { name: 'Rezervările mele' })).toBeVisible();
+    expect(verifyTwoFactor).toHaveBeenCalledWith({
+      challengeId: 'ch_1',
+      cod: '012345',
+      tineMinteDispozitiv: false,
+    });
+    expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBe('jwt-2fa');
+    expect(getCurrentUser).toHaveBeenCalled();
+  });
+
+  it('trimite codul pe e-mail și permite reluarea după un cod greșit', async () => {
+    vi.mocked(login).mockResolvedValue({ twoFactorRequired: true, challengeId: 'ch_1' });
+    vi.mocked(requestTwoFactorEmail).mockResolvedValue(undefined);
+    vi.mocked(verifyTwoFactor)
+      .mockRejectedValueOnce(httpError(401, { code: 'COD_2FA_INVALID', message: 'Cod incorect.' }))
+      .mockRejectedValueOnce(
+        httpError(401, { code: 'PROVOCARE_2FA_INVALIDA', message: 'Expirată.' }),
+      );
+    renderWithProviders(routes, '/login');
+
+    await fillAndSubmit('admin@usv.ro', 'parola123');
+    await userEvent.click(await screen.findByRole('button', { name: 'Trimite codul pe e-mail' }));
+    expect(await screen.findByText('Codul a fost trimis la adresa contului.')).toBeVisible();
+    expect(requestTwoFactorEmail).toHaveBeenCalledWith({ challengeId: 'ch_1' });
+    await userEvent.type(screen.getByLabelText('Cod de verificare'), '012345');
+    await userEvent.click(screen.getByRole('button', { name: 'Verifică și continuă' }));
+    expect(await screen.findByText('Cod incorect.')).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Verifică și continuă' }));
+    expect(await screen.findByRole('heading', { name: 'Autentificare' })).toBeVisible();
+    expect(screen.getByText(/Verificarea a expirat sau a fost blocată/)).toBeVisible();
+    expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+  });
+
+  it('păstrează tokenul dispozitivului și îl trimite la următoarea autentificare', async () => {
+    vi.mocked(login)
+      .mockResolvedValueOnce({ twoFactorRequired: true, challengeId: 'ch_1' })
+      .mockResolvedValueOnce({ twoFactorRequired: false, tokens: { accessToken: 'jwt-nou' } });
+    vi.mocked(verifyTwoFactor).mockResolvedValue({
+      accessToken: 'jwt-2fa',
+      deviceToken: 'dispozitiv',
+    });
+    const first = renderWithProviders(routes, '/login');
+
+    await fillAndSubmit('admin@usv.ro', 'parola123');
+    await userEvent.type(await screen.findByLabelText('Cod de verificare'), '012345');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Ține minte/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Verifică și continuă' }));
+    await screen.findByRole('heading', { name: 'Catalog resurse' });
+    expect(localStorage.getItem('rrm.deviceToken')).toBe('dispozitiv');
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+
+    first.unmount();
+    sessionStorage.clear();
+    renderWithProviders(routes, '/login');
+    await fillAndSubmit('admin@usv.ro', 'parola123');
+    await screen.findByRole('heading', { name: 'Catalog resurse' });
+
+    expect(login).toHaveBeenLastCalledWith({
+      email: 'admin@usv.ro',
+      parola: 'parola123',
+      deviceToken: 'dispozitiv',
+    });
+    expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBe('jwt-nou');
+  });
+
   it('după o sesiune expirată (401 la o cerere) explică de ce a ajuns la login', async () => {
     const expired = httpError(401, { code: 'SESIUNE_EXPIRATA', message: 'Sesiunea a expirat.' });
     await expect(

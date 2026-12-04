@@ -26,7 +26,12 @@ export function clearToken(): void {
  * Cereri la care un 401 nu înseamnă „sesiune expirată”: la login sunt credențiale greșite, iar la
  * logout utilizatorul pleacă oricum (useLogout curăță și navighează singur).
  */
-const URLS_WITHOUT_SESSION_HANDLING = new Set(['/auth/login', '/auth/logout']);
+const URLS_WITHOUT_SESSION_HANDLING = new Set([
+  '/auth/login',
+  '/auth/logout',
+  '/auth/2fa/verify',
+  '/auth/2fa/email-code',
+]);
 
 let unauthorizedHandler: (() => void) | undefined;
 let sessionExpired = false;
