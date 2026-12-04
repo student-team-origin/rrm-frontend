@@ -1,4 +1,4 @@
-import type { components } from '../../api/schema';
+import type { components, operations } from '../../api/schema';
 
 /** Corpul cererii `POST /auth/login` (schema `LoginRequest`). */
 export type LoginRequest = components['schemas']['LoginRequest'];
@@ -11,3 +11,9 @@ export type CurrentUser = components['schemas']['Utilizator'];
 
 /** Un rol: Student, CoordonatorGrant, ResponsabilLaborator sau AdministratorSistem. */
 export type Role = components['schemas']['Rol'];
+
+/** Datele de verificare și tokenurile din contractul OpenAPI. */
+export type TwoFactorVerifyRequest = components['schemas']['TwoFactorVerifyRequest'];
+export type AuthTokens = components['schemas']['AuthTokens'];
+export type TwoFactorEmailRequest =
+  operations['postAuth2faEmailCode']['requestBody']['content']['application/json'];
