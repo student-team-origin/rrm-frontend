@@ -116,3 +116,22 @@ Regulile complete sunt în [`CLAUDE.md`](CLAUDE.md) și în pagina **Ghid de Dez
 ## Echipa
 
 Vladislav Shorodok · Tudor Baciu · Yaroslav Chernov · Erick
+
+## Test E2E cu Cypress
+
+Pornește PostgreSQL, backendul și frontendul local pe portul 5173. Folosește o bază
+de date de test cu datele inițiale. Scenariul verifică rezervarea osciloscopului
+Rigol prin grantul ERASMUS-DIGILAB, aprobarea pe două niveluri și persistența
+stării după reîncărcare. La final, testul anulează rezervarea și eliberează
+intervalul.
+
+Conturile de test Ștefan Rusu, Elena Marin și Ana Rusu trebuie să permită
+autentificarea fără 2FA în baza de test. Testul folosește parola din datele
+inițiale dacă nu primește variabila de mediu `CYPRESS_E2E_PASSWORD`.
+Intervalul de mâine, 11:00–12:00, trebuie să fie liber. Dacă o rulare se oprește
+după crearea rezervării, anulează cererea de test înainte de reluare.
+
+```bash
+pnpm exec cypress open
+pnpm exec cypress run --browser chrome --spec cypress/e2e/reservation-approval.cy.ts
+```
