@@ -55,6 +55,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/auth/sso/start': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pornește autentificarea OIDC în browser */
+    get: operations['getAuthSsoStart'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/sso/callback': {
     parameters: {
       query?: never;
@@ -66,6 +83,23 @@ export interface paths {
     get: operations['getAuthSsoCallback'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/sso/exchange': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Consumă codul SSO în sesiunea de browser care l-a inițiat */
+    post: operations['postAuthSsoExchange'];
     delete?: never;
     options?: never;
     head?: never;
@@ -375,7 +409,10 @@ export interface paths {
       };
       cookie?: never;
     };
-    /** Disponibilitatea unei resurse (pentru calendar) */
+    /**
+     * Disponibilitatea unei resurse (pentru calendar)
+     * @description Rezervările care ocupă resursa (ÎnAșteptareCoordonator, ÎnAșteptareLaborator, Aprobată, Activă) și se suprapun cu intervalul [from, to), ordonate după start. Intervalul cerut poate avea cel mult 93 de zile (vizualizarea pe lună a calendarului are 6 săptămâni).
+     */
     get: operations['getResourcesByResourceIdAvailability'];
     put?: never;
     post?: never;
@@ -437,7 +474,7 @@ export interface paths {
     put?: never;
     /**
      * Crearea unei cereri de rezervare
-     * @description Într-o singură tranzacție (hard lock): se verifică suprapunerea intervalului (inclusiv timpul de pregătire), soldul de ore al grantului și starea resursei, apoi se salvează cererea cu starea ÎnAșteptareCoordonator și se notifică coordonatorul.
+     * @description Într-o singură tranzacție (hard lock): se verifică suprapunerea intervalului (inclusiv timpul de pregătire), soldul de ore al grantului și starea resursei, apoi se salvează cererea cu starea ÎnAșteptareCoordonator și se notifică coordonatorul. Orele solicitate sunt durata intervalului (fără timpul de pregătire). Poate rezerva pe orele unui grant doar Coordonatorul sau un membru al grantului (și Administratorul).
      */
     post: operations['postReservations'];
     delete?: never;
@@ -725,6 +762,10 @@ export interface components {
        */
       challengeId?: string;
       tokens?: components['schemas']['AuthTokens'];
+    };
+    SsoExchangeRequest: {
+      /** Format: uuid */
+      code: string;
     };
     TwoFactorVerifyRequest: {
       /** @example ch_8f2a91 */
@@ -1158,11 +1199,30 @@ export interface operations {
       404: components['responses']['NotFound'];
     };
   };
+  getAuthSsoStart: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Redirecționare către providerul OIDC */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getAuthSsoCallback: {
     parameters: {
-      query: {
-        code: string;
-        state: string;
+      query?: {
+        code?: string;
+        state?: string;
+        error?: string;
       };
       header?: never;
       path?: never;
@@ -1170,7 +1230,30 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Utilizator autentificat prin SSO (domeniu @usv.ro validat) */
+      /** @description Redirecționare la /login cu ssoCode de unică folosință sau ssoError */
+      303: {
+        headers: {
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  postAuthSsoExchange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SsoExchangeRequest'];
+      };
+    };
+    responses: {
+      /** @description Token ResLab sau provocare 2FA locală */
       200: {
         headers: {
           [name: string]: unknown;
@@ -1179,6 +1262,7 @@ export interface operations {
           'application/json': components['schemas']['LoginResponse'];
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
     };
   };
@@ -1835,6 +1919,15 @@ export interface operations {
           'application/json': components['schemas']['IntervalOcupat'][];
         };
       };
+      /** @description `from` sau `to` lipsește ori nu are formatul ISO 8601 (`CERERE_INVALIDA`), `to` nu este după `from` sau intervalul depășește 93 de zile (`INTERVAL_INVALID`) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
       404: components['responses']['NotFound'];
     };
   };
@@ -1985,8 +2078,34 @@ export interface operations {
           'application/json': components['schemas']['Rezervare'];
         };
       };
-      400: components['responses']['BadRequest'];
-      /** @description Interval ocupat; se returnează intervalele libere din aceeași zi */
+      /** @description Câmpuri lipsă sau invalide (`DATE_INVALIDE`) ori interval greșit (`INTERVAL_INVALID`): startul nu este în viitor, sfârșitul nu este după start sau durata depășește 999,99 ore */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      /** @description Utilizatorul nu face parte din grant (`ACCES_INTERZIS`) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      /** @description Resursa (`RESURSA_INEXISTENTA`) sau grantul (`GRANT_INEXISTENT`) nu există */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      /** @description Interval ocupat (`INTERVAL_OCUPAT`); se returnează intervalele libere din aceeași zi (după fusul orar al startului cerut), în care încape și timpul de pregătire */
       409: {
         headers: {
           [name: string]: unknown;
@@ -1995,7 +2114,7 @@ export interface operations {
           'application/json': components['schemas']['ConflictInterval'];
         };
       };
-      /** @description Sold de ore insuficient pe grant sau resursă indisponibilă */
+      /** @description Sold de ore insuficient pe grant (`SOLD_INSUFICIENT`) sau resursă indisponibilă, în mentenanță ori defectă (`RESURSA_INDISPONIBILA`) */
       422: {
         headers: {
           [name: string]: unknown;

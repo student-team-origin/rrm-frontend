@@ -31,6 +31,7 @@ const URLS_WITHOUT_SESSION_HANDLING = new Set([
   '/auth/logout',
   '/auth/2fa/verify',
   '/auth/2fa/email-code',
+  '/auth/sso/exchange',
 ]);
 
 let unauthorizedHandler: (() => void) | undefined;
