@@ -4,6 +4,7 @@ import type {
   CurrentUser,
   LoginRequest,
   LoginResponse,
+  SsoExchangeRequest,
   TwoFactorEmailRequest,
   TwoFactorVerifyRequest,
 } from './types';
@@ -34,4 +35,10 @@ export async function verifyTwoFactor(request: TwoFactorVerifyRequest): Promise<
 /** Solicită livrarea codului 2FA la e-mailul contului. */
 export async function requestTwoFactorEmail(request: TwoFactorEmailRequest): Promise<void> {
   await apiClient.post('/auth/2fa/email-code', request);
+}
+
+/** Consumă codul SSO în aceeași sesiune de browser. */
+export async function exchangeSsoCode(request: SsoExchangeRequest): Promise<LoginResponse> {
+  const { data } = await apiClient.post<LoginResponse>('/auth/sso/exchange', request);
+  return data;
 }

@@ -16,12 +16,13 @@ import type { LoginFormValues } from '../schemas';
 type LoginFormProps = {
   form: UseFormReturn<LoginFormValues>;
   onSubmit: FormEventHandler<HTMLFormElement>;
+  onSso?: () => void;
   sessionNotice?: string;
   submitError?: string;
 };
 
 /** Formularul de autentificare și mesajele asociate. */
-export function LoginForm({ form, onSubmit, sessionNotice, submitError }: LoginFormProps) {
+export function LoginForm({ form, onSubmit, onSso, sessionNotice, submitError }: LoginFormProps) {
   const { errors, isSubmitting } = form.formState;
   return (
     <Stack sx={{ width: '100%', maxWidth: design.authWidth }}>
@@ -29,8 +30,14 @@ export function LoginForm({ form, onSubmit, sessionNotice, submitError }: LoginF
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
         Folosește contul instituțional
       </Typography>
-      <Button variant="contained" disabled sx={{ mt: 3, minHeight: design.authControlHeight }}>
-        Continuă cu contul USV (SSO)
+      <Button
+        variant="outlined"
+        startIcon={<img src="/google.svg" alt="" width={18} height={18} />}
+        disabled={!onSso}
+        onClick={onSso}
+        sx={{ mt: 3, minHeight: design.authControlHeight }}
+      >
+        Continuă cu Google (cont instituțional)
       </Button>
       <Divider sx={{ my: 3, color: 'text.secondary', typography: 'caption' }}>sau</Divider>
       <Stack component="form" noValidate onSubmit={onSubmit} spacing={2}>

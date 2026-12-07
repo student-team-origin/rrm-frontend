@@ -17,3 +17,6 @@ export type TwoFactorVerifyRequest = components['schemas']['TwoFactorVerifyReque
 export type AuthTokens = components['schemas']['AuthTokens'];
 export type TwoFactorEmailRequest =
   operations['postAuth2faEmailCode']['requestBody']['content']['application/json'];
+
+/** Codul temporar primit la întoarcerea din SSO. */
+export type SsoExchangeRequest = components['schemas']['SsoExchangeRequest'];

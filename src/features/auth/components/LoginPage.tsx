@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { Box, LinearProgress } from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { Navigate, useLocation, useNavigate, type Location } from 'react-router-dom';
 import {
@@ -13,6 +14,8 @@ import {
 import { TwoFactorVerification } from './TwoFactorVerification';
 import { LoginBrandPanel } from './LoginBrandPanel';
 import { LoginForm } from './LoginForm';
+import { exchangeSsoCode } from '../api';
+import { completeSession } from '../hooks/completeSession';
 import { useLogin } from '../hooks/useLogin';
 import { loginSchema, type LoginFormValues } from '../schemas';
 
@@ -25,6 +28,9 @@ export const INVALID_CREDENTIALS_MESSAGE = 'E-mail sau parolă incorecte.';
 /** Mesajul afișat când utilizatorul a fost trimis la login pentru că sesiunea a expirat. */
 export const SESSION_EXPIRED_MESSAGE = 'Sesiunea a expirat. Autentifică-te din nou.';
 
+const SSO_TARGET_KEY = 'rrm.sso.target';
+const SSO_ERROR_MESSAGE = 'Autentificarea SSO nu a putut fi finalizată. Încearcă din nou.';
+
 type LoginLocationState = { from?: Location } | null;
 
 /**
@@ -35,6 +41,20 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const loginMutation = useLogin();
+  const queryClient = useQueryClient();
+  const [sso] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    const code = params.get('ssoCode');
+    const failed = params.has('ssoError');
+    const destination = code ? sessionStorage.getItem(SSO_TARGET_KEY) : null;
+    return {
+      code,
+      failed,
+      target: destination && /^\/(?![/\\])/.test(destination) ? destination : undefined,
+    };
+  });
+  const handledSso = useRef(false);
+  const [ssoPending, setSsoPending] = useState(Boolean(sso.code));
   const [submitError, setSubmitError] = useState<string>();
   const [challengeId, setChallengeId] = useState<string>();
   // Citit la prima randare și șters după afișare, ca mesajul să nu reapară la o vizită ulterioară.
@@ -48,7 +68,37 @@ export function LoginPage() {
   });
 
   const from = (location.state as LoginLocationState)?.from;
-  const target = from ? `${from.pathname}${from.search}` : DEFAULT_PAGE;
+  const target = sso.target ?? (from ? `${from.pathname}${from.search}` : DEFAULT_PAGE);
+
+  useEffect(() => {
+    if (handledSso.current || (!sso.code && !sso.failed)) return;
+    handledSso.current = true;
+    sessionStorage.removeItem(SSO_TARGET_KEY);
+    navigate('/login', { replace: true });
+    if (!sso.code) {
+      setSubmitError(SSO_ERROR_MESSAGE);
+      return;
+    }
+
+    void exchangeSsoCode({ code: sso.code })
+      .then(async (response) => {
+        if (response.twoFactorRequired && response.challengeId) {
+          setChallengeId(response.challengeId);
+        } else if (!response.twoFactorRequired && response.tokens?.accessToken) {
+          await completeSession(queryClient, response.tokens.accessToken);
+          navigate(target, { replace: true });
+        } else {
+          setSubmitError(SSO_ERROR_MESSAGE);
+        }
+      })
+      .catch(() => setSubmitError(SSO_ERROR_MESSAGE))
+      .finally(() => setSsoPending(false));
+  }, [navigate, queryClient, sso, target]);
+
+  function handleSso() {
+    sessionStorage.setItem(SSO_TARGET_KEY, target);
+    window.location.assign('/api/v1/auth/sso/start');
+  }
 
   const handleLogin = form.handleSubmit(async (values) => {
     setSubmitError(undefined);
@@ -70,6 +120,8 @@ export function LoginPage() {
       setSubmitError(loginErrorMessage(error));
     }
   });
+
+  if (ssoPending) return <LinearProgress aria-label="Se verifică autentificarea SSO" />;
 
   if (challengeId) {
     return (
@@ -112,6 +164,7 @@ export function LoginPage() {
         <LoginForm
           form={form}
           onSubmit={handleLogin}
+          onSso={import.meta.env.VITE_SSO_ENABLED === 'true' ? handleSso : undefined}
           sessionNotice={sessionExpired ? SESSION_EXPIRED_MESSAGE : undefined}
           submitError={submitError}
         />

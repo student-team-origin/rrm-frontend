@@ -4,7 +4,13 @@ import { TOKEN_STORAGE_KEY, apiClient, clearSessionExpired } from '../../../api/
 import { httpError } from '../../../api/testUtils';
 import { routes } from '../../../routes/routes';
 import { renderWithProviders } from '../../../test/renderWithProviders';
-import { getCurrentUser, login, requestTwoFactorEmail, verifyTwoFactor } from '../api';
+import {
+  exchangeSsoCode,
+  getCurrentUser,
+  login,
+  requestTwoFactorEmail,
+  verifyTwoFactor,
+} from '../api';
 import { INVALID_CREDENTIALS_MESSAGE, SESSION_EXPIRED_MESSAGE } from './LoginPage';
 
 // Catalogul (pagina de după login) cere date de la API; aici contează doar autentificarea.
@@ -36,6 +42,30 @@ describe('LoginPage', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it('consumă codul SSO și revine la pagina cerută', async () => {
+    sessionStorage.setItem('rrm.sso.target', '/reservations');
+    vi.mocked(exchangeSsoCode).mockResolvedValue({ tokens: { accessToken: 'jwt-sso' } });
+
+    renderWithProviders(routes, '/login?ssoCode=temporary-code');
+
+    expect(await screen.findByRole('heading', { name: 'Rezervările mele' })).toBeVisible();
+    expect(exchangeSsoCode).toHaveBeenCalledTimes(1);
+    expect(exchangeSsoCode).toHaveBeenCalledWith({ code: 'temporary-code' });
+    expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBe('jwt-sso');
+  });
+
+  it('cere 2FA local după SSO atunci când contul o impune', async () => {
+    vi.mocked(exchangeSsoCode).mockResolvedValue({
+      twoFactorRequired: true,
+      challengeId: 'sso-2fa',
+    });
+
+    renderWithProviders(routes, '/login?ssoCode=temporary-code');
+
+    expect(await screen.findByRole('heading', { name: 'Verificare în doi pași' })).toBeVisible();
+    expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+  });
 
   it('nu trimite formularul fără e-mail și parolă', async () => {
     renderWithProviders(routes, '/login');

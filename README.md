@@ -135,3 +135,7 @@ după crearea rezervării, anulează cererea de test înainte de reluare.
 pnpm exec cypress open
 pnpm exec cypress run --browser chrome --spec cypress/e2e/reservation-approval.cy.ts
 ```
+
+## Autentificare SSO locală
+
+Configurează clientul Google OAuth și pornește backend-ul cu profilurile `dev,sso`, conform ghidului din rrm-backend. Rulează `VITE_SSO_ENABLED=true pnpm dev --strictPort` și deschide `http://localhost:5173/login`. Callback-ul folosește proxy-ul Vite de la același origin. După autentificarea la provider, ResLab poate cere verificarea locală 2FA.
