@@ -22,3 +22,8 @@ npm-debug.log*
 
 # Proiectul folosește pnpm; un package-lock.json apare doar dacă cineva rulează npm din greșeală
 package-lock.json
+
+# Rezultate locale Cypress
+cypress/screenshots/
+cypress/videos/
+cypress.env.json
