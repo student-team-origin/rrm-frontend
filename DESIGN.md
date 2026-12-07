@@ -26,11 +26,13 @@ Culorile și dimensiunile comune sunt definite în `src/theme.ts`. Inter este se
 
 De la breakpointul MUI `md`, autentificarea folosește panoul de identitate și formularul alăturat. Pe ecrane înguste, identitatea ResLab USV apare într-un antet compact, urmat de formular. Meniul de 248 px devine un drawer deschis din antet, care se închide la selectarea unei destinații.
 
-Antetul caută în catalog prin parametrul URL `q`. Meniul afișează rutele active în aplicație și respectă rolurile utilizatorului. Butonul SSO este disponibil când demo-ul TO-35 este activ, administrarea și rapoartele au tichete proprii, iar notificările sunt planificate în TO-47. Recuperarea parolei este vizibilă în formular ca opțiune indisponibilă.
+Antetul caută în catalog prin parametrul URL `q`. Meniul afișează rutele active în aplicație și respectă rolurile utilizatorului. Butonul SSO este disponibil când demo-ul TO-35 este activ, iar administrarea și rapoartele au tichete proprii. Recuperarea parolei este vizibilă în formular ca opțiune indisponibilă.
 
 SVG-urile preluate din Figma sunt în `public/figma/`.
 
 Emblema ResLab din `public/favicon.svg` folosește un microscop stilizat, alb și albastru-deschis pe fundal bleumarin. Aceeași emblemă apare în favicon, autentificare și meniul lateral. Pictograma Catalogului rămâne un simbol de navigare distinct.
+
+Clopoțelul din antet deschide panoul personal de notificări. Insigna indică numărul mesajelor necitite, iar acestea au fundal evidențiat și acțiune individuală. Panoul își limitează lățimea la spațiul disponibil pe mobil.
 
 ## Catalog, calendar, rezervări și aprobări
 
