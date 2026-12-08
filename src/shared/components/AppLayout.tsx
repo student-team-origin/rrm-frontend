@@ -15,6 +15,7 @@ import { useState, type FormEvent } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useCurrentUser } from '../../features/auth/hooks/useCurrentUser';
 import { useLogout } from '../../features/auth/hooks/useLogout';
+import { NotificationsPanel } from '../../features/notifications/components/NotificationsPanel';
 import { design } from '../../theme';
 import { AppNavigation } from './AppNavigation';
 
@@ -94,14 +95,16 @@ export function AppLayout() {
                 {currentUser.nume}
               </Typography>
             )}
-            <Button
-              color="inherit"
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
-              sx={{ ml: 'auto' }}
-            >
-              Deconectare
-            </Button>
+            <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+              {currentUser?.id !== undefined && <NotificationsPanel userId={currentUser.id} />}
+              <Button
+                color="inherit"
+                onClick={() => logoutMutation.mutate()}
+                disabled={logoutMutation.isPending}
+              >
+                Deconectare
+              </Button>
+            </Box>
           </Toolbar>
         </AppBar>
         <Box component="main" sx={{ p: { xs: 2, md: 4 }, minWidth: 0 }}>
