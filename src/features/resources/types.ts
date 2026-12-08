@@ -22,7 +22,7 @@ export type ResourcePage =
 /** Filtrele din bara de filtre a catalogului (fără paginare). */
 export type ResourceFilters = Pick<
   ResourceListParams,
-  'q' | 'categorieId' | 'laboratorId' | 'stare'
+  'q' | 'categorieId' | 'laboratorId' | 'stare' | 'disponibilLa'
 >;
 
 /** Corpul cererilor `POST /resources` și `PUT /resources/{id}` (schema `ResursaCreate`). */

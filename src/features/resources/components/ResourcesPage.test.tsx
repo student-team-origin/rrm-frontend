@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { routes } from '../../../routes/routes';
 import { getCurrentUser } from '../../auth/api';
@@ -107,6 +107,29 @@ describe('ResourcesPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Resetează' }));
     expect(screen.getByRole('textbox', { name: 'Caută' })).toHaveValue('');
+    await waitFor(() => expect(getResources).toHaveBeenLastCalledWith({ page: 0, size: 20 }));
+  });
+
+  it('combină data disponibilității cu celelalte filtre și o poate reseta', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(routes, '/resources');
+    await screen.findByText('Braț robotic UR5');
+    await user.click(screen.getByRole('combobox', { name: 'Stare' }));
+    await user.click(await screen.findByRole('option', { name: 'Activă' }));
+
+    const date = screen.getByLabelText('Disponibil la');
+    fireEvent.change(date, { target: { value: '2026-11-25' } });
+    await waitFor(() =>
+      expect(getResources).toHaveBeenLastCalledWith({
+        stare: 'Activa',
+        disponibilLa: '2026-11-25',
+        page: 0,
+        size: 20,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Resetează' }));
+    expect(date).toHaveValue('');
     await waitFor(() => expect(getResources).toHaveBeenLastCalledWith({ page: 0, size: 20 }));
   });
 
