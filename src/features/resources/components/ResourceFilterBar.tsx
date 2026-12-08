@@ -17,6 +17,7 @@ export type ResourceFilterBarProps = {
   onCategoryChange: (categoryId: number | undefined) => void;
   onLabChange: (labId: number | undefined) => void;
   onStatusChange: (status: ResourceStatus | undefined) => void;
+  onAvailabilityChange: (date: string | undefined) => void;
   onReset: () => void;
 };
 
@@ -28,7 +29,7 @@ function isStatus(value: string): value is ResourceStatus {
   return (STATUSES as string[]).includes(value);
 }
 
-/** Bara de filtre a catalogului: căutare text, categorie, laborator, stare și resetare. */
+/** Bara de filtre a catalogului: căutare text, categorie, laborator, stare, disponibilitate și resetare. */
 export function ResourceFilterBar({
   searchText,
   filters,
@@ -39,6 +40,7 @@ export function ResourceFilterBar({
   onCategoryChange,
   onLabChange,
   onStatusChange,
+  onAvailabilityChange,
   onReset,
 }: ResourceFilterBarProps) {
   const handleStatusChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -52,7 +54,8 @@ export function ResourceFilterBar({
         display: 'grid',
         gridTemplateColumns: {
           xs: 'repeat(2, minmax(0, 1fr))',
-          md: 'minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto',
+          md: 'repeat(3, minmax(0, 1fr))',
+          xl: 'minmax(0, 2fr) repeat(4, minmax(0, 1fr)) auto',
         },
         gap: 1.5,
         mb: 3,
@@ -118,6 +121,14 @@ export function ResourceFilterBar({
           </MenuItem>
         ))}
       </TextField>
+      <TextField
+        label="Disponibil la"
+        type="date"
+        size="small"
+        value={filters.disponibilLa ?? ALL}
+        onChange={(event) => onAvailabilityChange(event.target.value || undefined)}
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
       <Button variant="outlined" onClick={onReset} disabled={!canReset}>
         Resetează
       </Button>

@@ -1738,7 +1738,7 @@ export interface operations {
         categorieId?: number;
         laboratorId?: number;
         stare?: components['schemas']['StareResursa'];
-        /** @description Doar resursele libere la data indicată */
+        /** @description Doar resursele active fără rezervări care blochează vreun interval al zilei în Europe/Bucharest. Sfârșitul intervalului ocupat include timpul de pregătire. Se combină cu celelalte filtre înainte de paginare. */
         disponibilLa?: string;
         page?: components['parameters']['Page'];
         size?: components['parameters']['Size'];
@@ -1760,6 +1760,7 @@ export interface operations {
           };
         };
       };
+      400: components['responses']['BadRequest'];
     };
   };
   postResources: {

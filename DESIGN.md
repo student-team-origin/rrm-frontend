@@ -45,4 +45,4 @@ Clopoțelul din antet deschide panoul personal de notificări. Insigna indică n
 
 Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri compacte pe mobil. Detaliul resursei afișează starea, specificațiile și un calendar navigabil. Formularul de rezervare reutilizează câmpurile existente și afișează un rezumat al intervalului și grantului. Aprobările folosesc taburi segmentate, identitatea solicitantului și acțiuni contrastante.
 
-Câmpurile de tarif și cost din prototip nu sunt disponibile în contractul curent. Filtrul de disponibilitate din Catalog se adaugă când este gata TO-36. Calendarul resursei folosește disponibilitatea furnizată deja de API.
+Câmpurile de tarif și cost din prototip nu sunt disponibile în contractul curent. Filtrul „Disponibil la” din Catalog folosește un selector de dată. Afișează resursele active libere pe durata întregii zile în fusul Europe/Bucharest. Calendarul resursei folosește disponibilitatea furnizată deja de API.

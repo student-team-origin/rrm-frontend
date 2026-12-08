@@ -135,6 +135,7 @@ function ResourcesCatalog({ initialQuery }: { initialQuery: string }) {
         onCategoryChange={(id) => filterState.setFilter('categorieId', id)}
         onLabChange={(id) => filterState.setFilter('laboratorId', id)}
         onStatusChange={(status) => filterState.setFilter('stare', status)}
+        onAvailabilityChange={(date) => filterState.setFilter('disponibilLa', date)}
         onReset={filterState.reset}
       />
 
