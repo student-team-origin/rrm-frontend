@@ -4,6 +4,7 @@ import { LoginPage } from '../features/auth/components/LoginPage';
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
 import { GrantsPage } from '../features/grants/components/GrantsPage';
 import { ADMIN_ROLES, APPROVER_ROLES } from '../features/auth/roles';
+import { ReportsPage } from '../features/reports/components/ReportsPage';
 import { MyReservationsPage } from '../features/reservations/components/MyReservationsPage';
 import { ResourceCalendarPage } from '../features/resources/components/ResourceCalendarPage';
 import { ResourceDetailPage } from '../features/resources/components/ResourceDetailPage';
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
           { path: 'calendar', element: <ResourceCalendarPage /> },
           { path: 'reservations', element: <MyReservationsPage /> },
           { path: 'grants', element: <GrantsPage /> },
+          { path: 'reports', element: <ReportsPage /> },
           {
             element: <ProtectedRoute roles={APPROVER_ROLES} />,
             children: [{ path: 'approvals', element: <ApprovalsPage /> }],
