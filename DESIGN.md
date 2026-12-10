@@ -53,4 +53,8 @@ Pagina Utilizatori (TO-79) nu are încă un frame dedicat în Figma. Refoloseșt
 
 Pagina Granturi (TO-81) nu are încă un frame dedicat în Figma. Fiecare grant este un card (`Paper` conturat, cu `design.surfaceRadius`) pus într-o grilă: o coloană pe mobil, două pe tabletă și desktop, trei pe ecrane foarte late. Cardul arată codul, coordonatorul, perioada și soldul de ore, cu o bară de progres `primary`, care devine `warning` de la 75% și `error` de la 90% din orele alocate. Acțiunile (Membri, Editează) apar doar pentru cine are dreptul. Pictograma din meniu este `AccountBalanceWalletOutlined` din MUI.
 
+## Rapoarte
+
+Pagina Rapoarte (TO-49) nu are încă un frame dedicat în Figma. Filtrele (perioadă, laborator, grant, Resetează) stau pe un singur rând deasupra graficelor. Indicatorii sunt plăci `Paper` conturate, cu valoarea mare și o explicație scurtă. Graficele Recharts au o singură serie fiecare, deci o singură culoare (`primary`) și nicio legendă: bare cu colțurile de date rotunjite la 4px, grilă și axe discrete (`divider`, `text.secondary`), tooltip la hover și eticheta valorii doar la capătul barelor orizontale. Fiecare grafic are și un tabel cu aceleași date, ascuns vizual, pentru cititoarele de ecran. Pictograma din meniu este `InsertChartOutlined` din MUI.
+
 Câmpurile de tarif și cost din prototip nu sunt disponibile în contractul curent. Filtrul „Disponibil la” din Catalog folosește un selector de dată. Afișează resursele active libere pe durata întregii zile în fusul Europe/Bucharest. Calendarul resursei folosește disponibilitatea furnizată deja de API.

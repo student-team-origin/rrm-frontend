@@ -1,5 +1,6 @@
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import InsertChartOutlinedIcon from '@mui/icons-material/InsertChartOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import {
   Avatar,
@@ -31,6 +32,7 @@ const NAV_ITEMS: NavItem[] = [
     to: '/grants',
     icon: <AccountBalanceWalletOutlinedIcon fontSize="small" />,
   },
+  { label: 'Rapoarte', to: '/reports', icon: <InsertChartOutlinedIcon fontSize="small" /> },
   { label: 'Aprobări', to: '/approvals', icon: 'approvals', roles: APPROVER_ROLES },
   {
     label: 'Utilizatori',
