@@ -1360,6 +1360,15 @@ export interface operations {
       400: components['responses']['BadRequest'];
       403: components['responses']['Forbidden'];
       409: components['responses']['Conflict'];
+      /** @description Trimiterea invitațiilor pe e-mail nu este configurată */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
     };
   };
   getUsersByUserId: {
@@ -1410,8 +1419,10 @@ export interface operations {
           'application/json': components['schemas']['Utilizator'];
         };
       };
+      400: components['responses']['BadRequest'];
       403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
     };
   };
   putUsersByUserIdRoles: {
@@ -1440,6 +1451,8 @@ export interface operations {
       };
       400: components['responses']['BadRequest'];
       403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
     };
   };
   getGrants: {

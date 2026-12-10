@@ -45,4 +45,8 @@ Clopoțelul din antet deschide panoul personal de notificări. Insigna indică n
 
 Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri compacte pe mobil. Detaliul resursei afișează starea, specificațiile și un calendar navigabil. Formularul de rezervare reutilizează câmpurile existente și afișează un rezumat al intervalului și grantului. Aprobările folosesc taburi segmentate, identitatea solicitantului și acțiuni contrastante.
 
+## Administrare utilizatori
+
+Pagina Utilizatori (TO-79) nu are încă un frame dedicat în Figma. Refolosește tiparul din Catalog: titlul cu numărul de rezultate și butonul principal în dreapta, bara de filtre pe fundal alb, tabelul în suprafața cu `design.surfaceRadius` și dialogurile de formular (ecran complet pe mobil). Rolurile apar ca chip-uri conturate, cu scopul după „·”, iar starea contului ca chip `success` (Activ) sau neutru (Inactiv). Pictograma din meniu este `PeopleAltOutlined` din MUI.
+
 Câmpurile de tarif și cost din prototip nu sunt disponibile în contractul curent. Filtrul „Disponibil la” din Catalog folosește un selector de dată. Afișează resursele active libere pe durata întregii zile în fusul Europe/Bucharest. Calendarul resursei folosește disponibilitatea furnizată deja de API.

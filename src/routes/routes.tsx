@@ -2,11 +2,12 @@ import { Navigate, type RouteObject } from 'react-router-dom';
 import { ApprovalsPage } from '../features/approvals/components/ApprovalsPage';
 import { LoginPage } from '../features/auth/components/LoginPage';
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
-import { APPROVER_ROLES } from '../features/auth/roles';
+import { ADMIN_ROLES, APPROVER_ROLES } from '../features/auth/roles';
 import { MyReservationsPage } from '../features/reservations/components/MyReservationsPage';
 import { ResourceCalendarPage } from '../features/resources/components/ResourceCalendarPage';
 import { ResourceDetailPage } from '../features/resources/components/ResourceDetailPage';
 import { ResourcesPage } from '../features/resources/components/ResourcesPage';
+import { UsersPage } from '../features/users/components/UsersPage';
 import { AppLayout } from '../shared/components/AppLayout';
 import { NotFoundPage } from '../shared/components/NotFoundPage';
 
@@ -32,6 +33,10 @@ export const routes: RouteObject[] = [
           {
             element: <ProtectedRoute roles={APPROVER_ROLES} />,
             children: [{ path: 'approvals', element: <ApprovalsPage /> }],
+          },
+          {
+            element: <ProtectedRoute roles={ADMIN_ROLES} />,
+            children: [{ path: 'admin/users', element: <UsersPage /> }],
           },
           { path: '*', element: <NotFoundPage /> },
         ],

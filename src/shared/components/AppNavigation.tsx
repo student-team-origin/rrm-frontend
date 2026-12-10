@@ -1,4 +1,5 @@
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import {
   Avatar,
   Box,
@@ -11,18 +12,26 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+import type { ReactElement } from 'react';
 import { NavLink } from 'react-router-dom';
-import { APPROVER_ROLES } from '../../features/auth/roles';
+import { ADMIN_ROLES, APPROVER_ROLES } from '../../features/auth/roles';
 import type { Role } from '../../features/auth/types';
 import { design } from '../../theme';
 
-type NavItem = { label: string; to: string; icon: string | null; roles?: Role[] };
+/** `icon`: numele unei pictograme din `public/figma` sau, dacă nu există în Figma, una MUI. */
+type NavItem = { label: string; to: string; icon: string | ReactElement; roles?: Role[] };
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Catalog resurse', to: '/resources', icon: 'box' },
-  { label: 'Calendar', to: '/calendar', icon: null },
+  { label: 'Calendar', to: '/calendar', icon: <CalendarMonthIcon fontSize="small" /> },
   { label: 'Rezervările mele', to: '/reservations', icon: 'reservations' },
   { label: 'Aprobări', to: '/approvals', icon: 'approvals', roles: APPROVER_ROLES },
+  {
+    label: 'Utilizatori',
+    to: '/admin/users',
+    icon: <PeopleAltOutlinedIcon fontSize="small" />,
+    roles: ADMIN_ROLES,
+  },
 ];
 
 type AppNavigationProps = {
@@ -109,11 +118,7 @@ export function AppNavigation({
             }}
           >
             <ListItemIcon sx={{ minWidth: 0, color: design.sidebarMuted }}>
-              {icon ? (
-                <img src={`/figma/${icon}.svg`} alt="" />
-              ) : (
-                <CalendarMonthIcon fontSize="small" />
-              )}
+              {typeof icon === 'string' ? <img src={`/figma/${icon}.svg`} alt="" /> : icon}
             </ListItemIcon>
             <ListItemText primary={label} primaryTypographyProps={{ variant: 'body2' }} />
           </ListItemButton>
