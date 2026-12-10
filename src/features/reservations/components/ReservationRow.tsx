@@ -1,14 +1,27 @@
-import { Box, Button, Stack, TableCell, TableRow, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Stack,
+  TableCell,
+  TableRow,
+  Typography,
+} from '@mui/material';
 import { formatDateTimeRange } from '../../../shared/utils/formatDate';
 import type { Reservation } from '../types';
-import { canCancel } from '../utils/reservationRules';
+import { canCancel, canCheckIn } from '../utils/reservationRules';
 import { ReservationStatusChip } from './ReservationStatusChip';
 
 export type ReservationRowProps = {
   reservation: Reservation;
   /** Numele resursei rezervate (sau un înlocuitor, cât timp nu e încărcat). */
   resourceName: string;
+  /** Ora curentă: butonul Check-in apare doar în fereastra de check-in. */
+  now: Date;
+  /** `true` cât timp check-in-ul acestei rezervări e în curs. */
+  checkingIn: boolean;
   onOpenDetail: (reservation: Reservation) => void;
+  onCheckIn: (reservation: Reservation) => void;
   onCancel: (reservation: Reservation) => void;
 };
 
@@ -19,7 +32,10 @@ export type ReservationRowProps = {
 export function ReservationRow({
   reservation,
   resourceName,
+  now,
+  checkingIn,
   onOpenDetail,
+  onCheckIn,
   onCancel,
 }: ReservationRowProps) {
   const interval =
@@ -62,6 +78,18 @@ export function ReservationRow({
       <TableCell align="right">{reservation.oreSolicitate ?? '—'}</TableCell>
       <TableCell align="right">
         <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
+          {canCheckIn(reservation, now) && (
+            <Button
+              size="small"
+              variant="contained"
+              aria-label={`Check-in la rezervarea ${label}`}
+              disabled={checkingIn}
+              startIcon={checkingIn ? <CircularProgress size="1em" color="inherit" /> : undefined}
+              onClick={() => onCheckIn(reservation)}
+            >
+              Check-in
+            </Button>
+          )}
           <Button
             size="small"
             aria-label={`Detalii rezervare ${label}`}
