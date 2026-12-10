@@ -9,6 +9,15 @@ export const CANCELLABLE_STATUSES: ReadonlySet<ReservationStatus> = new Set<Rese
   'Aprobata',
 ]);
 
+/** Check-in-ul se deschide cu atâtea minute înainte de start (ca în backend, TO-7). */
+export const CHECK_IN_OPENS_BEFORE_MINUTES = 15;
+
+/**
+ * Check-in-ul se închide la atâtea minute după start; după aceea, rezervarea aprobată se anulează
+ * automat (ca în backend, TO-7).
+ */
+export const CHECK_IN_CLOSES_AFTER_MINUTES = 30;
+
 /** Etichetele nivelurilor de aprobare. */
 export const APPROVAL_LEVEL_LABELS: Record<1 | 2, string> = {
   1: 'Coordonator grant',
@@ -26,6 +35,35 @@ export function canCancel(reservation: Reservation, now: Date = new Date()): boo
     reservation.start !== undefined &&
     dayjs(reservation.start).isAfter(now)
   );
+}
+
+/**
+ * `true` dacă solicitantul poate face check-in acum: rezervarea e aprobată, iar ora curentă e între
+ * {@link CHECK_IN_OPENS_BEFORE_MINUTES} minute înainte de start și
+ * {@link CHECK_IN_CLOSES_AFTER_MINUTES} minute după start (exclusiv). Backend-ul verifică din nou.
+ */
+export function canCheckIn(reservation: Reservation, now: Date = new Date()): boolean {
+  if (reservation.stare !== 'Aprobata' || reservation.start === undefined) {
+    return false;
+  }
+  const start = dayjs(reservation.start);
+  return (
+    !dayjs(now).isBefore(start.subtract(CHECK_IN_OPENS_BEFORE_MINUTES, 'minute')) &&
+    dayjs(now).isBefore(start.add(CHECK_IN_CLOSES_AFTER_MINUTES, 'minute'))
+  );
+}
+
+/** Mesajul afișat când check-in-ul nu reușește. */
+export function checkInErrorMessage(error: unknown): string {
+  switch (getHttpStatus(error)) {
+    case 403:
+      return 'Poți face check-in doar la rezervările tale.';
+    case 404:
+      return 'Rezervarea nu mai există.';
+    default:
+      // 409: backend-ul explică motivul (prea devreme, fereastra s-a închis, anulată automat).
+      return toApiError(error).message;
+  }
 }
 
 /** Mesajul afișat când anularea nu reușește. */

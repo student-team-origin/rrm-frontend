@@ -30,7 +30,12 @@ export type ReservationTableProps = {
   size: number;
   onPageChange: (page: number) => void;
   onSizeChange: (size: number) => void;
+  /** Ora curentă, pentru fereastra de check-in. */
+  now: Date;
+  /** Rezervarea la care check-in-ul e în curs, dacă există. */
+  checkingInId?: number;
   onOpenDetail: (reservation: Reservation) => void;
+  onCheckIn: (reservation: Reservation) => void;
   onCancel: (reservation: Reservation) => void;
 };
 
@@ -109,7 +114,10 @@ export function ReservationTable(props: ReservationTableProps) {
                   key={reservation.id}
                   reservation={reservation}
                   resourceName={resourceName(reservation)}
+                  now={props.now}
+                  checkingIn={reservation.id !== undefined && reservation.id === props.checkingInId}
                   onOpenDetail={props.onOpenDetail}
+                  onCheckIn={props.onCheckIn}
                   onCancel={props.onCancel}
                 />
               ))}

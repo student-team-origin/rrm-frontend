@@ -15,10 +15,13 @@ import { useMemo, type ChangeEvent } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { toApiError } from '../../../api/client';
 import { reservationStatusLabels } from '../../../theme';
+import { useNow } from '../../resources/hooks/useNow';
+import { useCheckIn } from '../hooks/useCheckIn';
 import { useMyReservations } from '../hooks/useMyReservations';
 import { useMyReservationsState } from '../hooks/useMyReservationsState';
 import { useResourceNames } from '../hooks/useResourceNames';
-import type { ReservationStatus } from '../types';
+import type { Reservation, ReservationStatus } from '../types';
+import { checkInErrorMessage } from '../utils/reservationRules';
 import { CancelReservationDialog } from './CancelReservationDialog';
 import { ReservationDetailDialog } from './ReservationDetailDialog';
 import { ReservationTable } from './ReservationTable';
@@ -32,7 +35,8 @@ function isStatus(value: string): value is ReservationStatus {
 
 /**
  * Pagina „Rezervările mele”: rezervările utilizatorului cu starea curentă, detaliul cu istoricul
- * aprobărilor și anularea unei rezervări care nu a început.
+ * aprobărilor, anularea unei rezervări care nu a început și check-in-ul la începutul intervalului
+ * (TO-46).
  */
 export function MyReservationsPage() {
   const state = useMyReservationsState();
@@ -44,6 +48,18 @@ export function MyReservationsPage() {
   );
   const resourceNames = useResourceNames(resourceIds);
   const isRefreshing = query.isFetching && !query.isPending;
+  const now = useNow();
+  const checkIn = useCheckIn();
+
+  const handleCheckIn = (reservation: Reservation) => {
+    if (reservation.id === undefined) {
+      return;
+    }
+    checkIn.mutate(reservation.id, {
+      onSuccess: () => state.notify('Check-in efectuat. Rezervarea este acum activă.', 'success'),
+      onError: (error) => state.notify(checkInErrorMessage(error), 'error'),
+    });
+  };
 
   const handleStatusChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { value } = event.target;
@@ -115,7 +131,10 @@ export function MyReservationsPage() {
             size={state.size}
             onPageChange={state.setPage}
             onSizeChange={state.setSize}
+            now={now}
+            checkingInId={checkIn.isPending ? checkIn.variables : undefined}
             onOpenDetail={state.openDetail}
+            onCheckIn={handleCheckIn}
             onCancel={(reservation) =>
               state.openCancel(
                 reservation,
@@ -151,8 +170,8 @@ export function MyReservationsPage() {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
         {state.feedback ? (
-          <Alert severity="success" variant="filled" onClose={state.clearFeedback}>
-            {state.feedback}
+          <Alert severity={state.feedback.severity} variant="filled" onClose={state.clearFeedback}>
+            {state.feedback.message}
           </Alert>
         ) : undefined}
       </Snackbar>
