@@ -49,4 +49,8 @@ Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri com
 
 Pagina Utilizatori (TO-79) nu are încă un frame dedicat în Figma. Refolosește tiparul din Catalog: titlul cu numărul de rezultate și butonul principal în dreapta, bara de filtre pe fundal alb, tabelul în suprafața cu `design.surfaceRadius` și dialogurile de formular (ecran complet pe mobil). Rolurile apar ca chip-uri conturate, cu scopul după „·”, iar starea contului ca chip `success` (Activ) sau neutru (Inactiv). Pictograma din meniu este `PeopleAltOutlined` din MUI.
 
+## Granturi
+
+Pagina Granturi (TO-81) nu are încă un frame dedicat în Figma. Fiecare grant este un card (`Paper` conturat, cu `design.surfaceRadius`) pus într-o grilă: o coloană pe mobil, două pe tabletă și desktop, trei pe ecrane foarte late. Cardul arată codul, coordonatorul, perioada și soldul de ore, cu o bară de progres `primary`, care devine `warning` de la 75% și `error` de la 90% din orele alocate. Acțiunile (Membri, Editează) apar doar pentru cine are dreptul. Pictograma din meniu este `AccountBalanceWalletOutlined` din MUI.
+
 Câmpurile de tarif și cost din prototip nu sunt disponibile în contractul curent. Filtrul „Disponibil la” din Catalog folosește un selector de dată. Afișează resursele active libere pe durata întregii zile în fusul Europe/Bucharest. Calendarul resursei folosește disponibilitatea furnizată deja de API.

@@ -147,7 +147,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Lista utilizatorilor (Administrator Sistem) */
+    /**
+     * Lista utilizatorilor (Administrator Sistem, Coordonator Grant)
+     * @description Administratorul de sistem vede toți utilizatorii, cu rolurile lor. Coordonatorul de grant poate căuta utilizatorii activi, ca să-i adauge ca membri ai grantului: primește doar `id`, `nume` și `email` (fără `activ`, `doiFactoriActiv` și `roluri`). Ceilalți primesc 403.
+     */
     get: operations['getUsers'];
     put?: never;
     /** Invitarea unui utilizator nou */
@@ -240,7 +243,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** Actualizarea unui grant (ore alocate, perioadă) */
+    /** Actualizarea unui grant (coordonator, ore alocate, data de sfârșit) */
     patch: operations['patchGrantsByGrantId'];
     trace?: never;
   };
@@ -253,7 +256,7 @@ export interface paths {
       };
       cookie?: never;
     };
-    /** Membrii unui grant */
+    /** Membrii unui grant (Coordonator Grant / Administrator) */
     get: operations['getGrantsByGrantIdMembers'];
     put?: never;
     /** Adăugarea unui membru (Coordonator Grant / Administrator) */
@@ -830,6 +833,11 @@ export interface components {
       cod?: string;
       /** @example 7 */
       coordonatorId?: number;
+      /**
+       * @description Numele Coordonatorului grantului
+       * @example Elena Marin
+       */
+      readonly coordonatorNume?: string;
       /** @example 120 */
       oreAlocate?: number;
       /**
@@ -1499,6 +1507,8 @@ export interface operations {
       };
       400: components['responses']['BadRequest'];
       403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
     };
   };
   getGrantsByGrantId: {
@@ -1549,7 +1559,18 @@ export interface operations {
           'application/json': components['schemas']['Grant'];
         };
       };
+      400: components['responses']['BadRequest'];
       403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      /** @description Orele alocate ar fi sub consumul grantului (ORE_SUB_CONSUM) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
     };
   };
   getGrantsByGrantIdMembers: {
@@ -1572,6 +1593,8 @@ export interface operations {
           'application/json': components['schemas']['MembruGrant'][];
         };
       };
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
     };
   };
   postGrantsByGrantIdMembers: {
@@ -1601,7 +1624,9 @@ export interface operations {
           'application/json': components['schemas']['MembruGrant'];
         };
       };
+      400: components['responses']['BadRequest'];
       403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
       409: components['responses']['Conflict'];
     };
   };
@@ -2128,7 +2153,7 @@ export interface operations {
           'application/json': components['schemas']['ConflictInterval'];
         };
       };
-      /** @description Sold de ore insuficient pe grant (`SOLD_INSUFICIENT`) sau resursă indisponibilă, în mentenanță ori defectă (`RESURSA_INDISPONIBILA`) */
+      /** @description Interval în afara perioadei grantului în Europe/Bucharest (`GRANT_INACTIV`), sold de ore insuficient pe grant (`SOLD_INSUFICIENT`) sau resursă indisponibilă, în mentenanță ori defectă (`RESURSA_INDISPONIBILA`) */
       422: {
         headers: {
           [name: string]: unknown;
