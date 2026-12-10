@@ -1,3 +1,4 @@
+import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import {
@@ -25,6 +26,11 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Catalog resurse', to: '/resources', icon: 'box' },
   { label: 'Calendar', to: '/calendar', icon: <CalendarMonthIcon fontSize="small" /> },
   { label: 'Rezervările mele', to: '/reservations', icon: 'reservations' },
+  {
+    label: 'Granturi',
+    to: '/grants',
+    icon: <AccountBalanceWalletOutlinedIcon fontSize="small" />,
+  },
   { label: 'Aprobări', to: '/approvals', icon: 'approvals', roles: APPROVER_ROLES },
   {
     label: 'Utilizatori',
