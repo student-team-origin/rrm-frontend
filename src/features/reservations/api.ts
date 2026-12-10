@@ -31,6 +31,15 @@ export async function cancelReservation(
 }
 
 /**
+ * `POST /reservations/{id}/check-in`: confirmă prezența; rezervarea aprobată devine activă.
+ * Răspunde 409 în afara ferestrei de check-in sau dacă rezervarea nu mai este aprobată.
+ */
+export async function checkInReservation(id: number): Promise<Reservation> {
+  const { data } = await apiClient.post<Reservation>(`/reservations/${id}/check-in`);
+  return data;
+}
+
+/**
  * `POST /reservations`: trimite o cerere de rezervare, care pornește în așteptarea coordonatorului.
  * Răspunde 409 dacă intervalul e ocupat și 422 dacă soldul grantului nu ajunge.
  */

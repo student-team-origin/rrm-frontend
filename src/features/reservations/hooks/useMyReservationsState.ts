@@ -4,12 +4,15 @@ import type { Reservation, ReservationListParams, ReservationStatus } from '../t
 /** Numărul implicit de rezervări pe pagină. */
 export const DEFAULT_PAGE_SIZE = 20;
 
+/** Mesajul afișat în Snackbar după o acțiune (anulare, check-in). */
+export type ReservationFeedback = { message: string; severity: 'success' | 'error' };
+
 /** Rezervarea pentru care e deschisă confirmarea anulării. */
 export type CancelTarget = { reservation: Reservation; resourceName?: string };
 
 /**
  * Starea locală a paginii „Rezervările mele”: filtrul de stare, paginarea, dialogurile deschise
- * (detaliu, anulare) și mesajul de după anulare. Orice schimbare de filtru revine la prima pagină.
+ * (detaliu, anulare) și mesajul de după o acțiune (anulare, check-in). Orice schimbare de filtru revine la prima pagină.
  */
 export function useMyReservationsState() {
   const [status, setStatusState] = useState<ReservationStatus>();
@@ -17,7 +20,7 @@ export function useMyReservationsState() {
   const [size, setSizeState] = useState(DEFAULT_PAGE_SIZE);
   const [detailId, setDetailId] = useState<number>();
   const [cancelTarget, setCancelTarget] = useState<CancelTarget>();
-  const [feedback, setFeedback] = useState<string>();
+  const [feedback, setFeedback] = useState<ReservationFeedback>();
 
   const params = useMemo<ReservationListParams>(
     () => ({ ...(status ? { stare: status } : {}), page, size }),
@@ -50,8 +53,14 @@ export function useMyReservationsState() {
     notifyCancelled: () => {
       setCancelTarget(undefined);
       setDetailId(undefined);
-      setFeedback('Rezervarea a fost anulată. Intervalul a fost eliberat.');
+      setFeedback({
+        message: 'Rezervarea a fost anulată. Intervalul a fost eliberat.',
+        severity: 'success',
+      });
     },
+    /** Afișează un mesaj după o acțiune din rând (ex. check-in). */
+    notify: (message: string, severity: ReservationFeedback['severity']) =>
+      setFeedback({ message, severity }),
     clearFeedback: () => setFeedback(undefined),
   };
 }
