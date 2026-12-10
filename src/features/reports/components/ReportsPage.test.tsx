@@ -9,7 +9,7 @@ import { getCurrentUser } from '../../auth/api';
 import type { CurrentUser } from '../../auth/types';
 import { getGrants } from '../../reservations/api';
 import { getLabs } from '../../resources/api';
-import { getUsageReport } from '../api';
+import { downloadUsageReport, getUsageReport } from '../api';
 import { defaultReportFilters } from '../hooks/useReportFilters';
 import type { UsageReport } from '../types';
 
@@ -131,6 +131,27 @@ describe('ReportsPage', () => {
 
     await events.click(screen.getByRole('button', { name: 'Resetează' }));
     await waitFor(() => expect(lastParams()).toEqual({ from: DEFAULTS.from, to: DEFAULTS.to }));
+  });
+
+  it('exportă PDF și Excel cu filtrele curente și datele utilizatorului', async () => {
+    const events = await openReportsAs(TEST_USER);
+    await choose(events, 'Laborator', 'Laborator Robotică');
+    const pdf = screen.getByRole('button', { name: 'Export PDF' });
+    const excel = screen.getByRole('button', { name: 'Export Excel' });
+    await waitFor(() => expect(pdf).toBeEnabled());
+
+    await events.click(pdf);
+    await waitFor(() => expect(downloadUsageReport).toHaveBeenCalledWith(lastParams(), 'pdf'));
+    await waitFor(() => expect(excel).toBeEnabled());
+    await events.click(excel);
+    expect(downloadUsageReport).toHaveBeenCalledWith(
+      { from: DEFAULTS.from, to: DEFAULTS.to, laboratorId: 2, utilizatorId: 6 },
+      'xlsx',
+    );
+
+    fireEvent.change(screen.getByLabelText('De la'), { target: { value: '' } });
+    expect(pdf).toBeDisabled();
+    expect(excel).toBeDisabled();
   });
 
   it('Studentul vede doar statisticile rezervărilor lui', async () => {

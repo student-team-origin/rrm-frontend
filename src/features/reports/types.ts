@@ -19,3 +19,6 @@ export type ReportFilters = {
  * laboratorul gestionat sau doar ale utilizatorului curent.
  */
 export type ReportScope = 'all' | 'grant' | 'laboratory' | 'own';
+
+/** Formatele binare oferite de contractul pentru export. */
+export type ReportExportFormat = operations['getReportsExport']['parameters']['query']['format'];
