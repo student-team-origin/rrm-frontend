@@ -381,6 +381,25 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/resources/{resourceId}/image': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        resourceId: components['parameters']['ResourceId'];
+      };
+      cookie?: never;
+    };
+    /** Imaginea unei resurse */
+    get: operations['getResourceImage'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/resources/{resourceId}/status': {
     parameters: {
       query?: never;
@@ -914,6 +933,8 @@ export interface components {
       categorie?: components['schemas']['CategorieResursa'];
       /** @example 2 */
       laboratorId?: number;
+      imagineDisponibila?: boolean;
+      pictograma?: components['schemas']['PictogramaResursa'];
     };
     ResursaCreate: {
       denumire: string;
@@ -923,7 +944,27 @@ export interface components {
       /** @default 0 */
       timpPregatireMin: number;
       reguliAcces?: string;
+      /** @description Dacă lipsește la actualizare, pictograma se păstrează. */
+      pictograma?: components['schemas']['PictogramaResursa'];
+      /**
+       * Format: byte
+       * @description PNG sau JPEG de cel mult 2 MiB și 4096 × 4096 pixeli, codificat Base64. Dacă lipsește, imaginea se păstrează. Șirul gol elimină imaginea.
+       */
+      imagineBase64?: string;
     };
+    /**
+     * @default Echipament
+     * @enum {string}
+     */
+    PictogramaResursa:
+      | 'Echipament'
+      | 'Robotica'
+      | 'Microscopie'
+      | 'Electronica'
+      | 'Imprimare3D'
+      | 'Calculator'
+      | 'Chimie'
+      | 'Unelte';
     Atasament: {
       /** @example 4 */
       id?: number;
@@ -1874,6 +1915,7 @@ export interface operations {
           'application/json': components['schemas']['Resursa'];
         };
       };
+      400: components['responses']['BadRequest'];
       403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
     };
@@ -1898,6 +1940,31 @@ export interface operations {
       };
       403: components['responses']['Forbidden'];
       409: components['responses']['Conflict'];
+    };
+  };
+  getResourceImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        resourceId: components['parameters']['ResourceId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Imaginea resursei */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'image/png': string;
+          'image/jpeg': string;
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
     };
   };
   patchResourcesByResourceIdStatus: {

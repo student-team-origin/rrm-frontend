@@ -81,6 +81,14 @@ describe('ResourceFormDialog', () => {
     const buffer = screen.getByRole('spinbutton', { name: 'Timp pregătire (min)' });
     await user.clear(buffer);
     await user.type(buffer, '10');
+    await user.click(screen.getByRole('button', { name: /Alege pictograma resursei/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Electronică' }));
+    await user.upload(
+      screen.getByLabelText('Fișier imagine resursă'),
+      new File([new Uint8Array([10, 20, 30])], 'echipament.png', { type: 'image/png' }),
+    );
+    expect(await screen.findByRole('img', { name: 'Imaginea resursei' })).toBeVisible();
+
     const listCallsBeforeSave = vi.mocked(getResources).mock.calls.length;
     await user.click(screen.getByRole('button', { name: 'Salvează' }));
 
@@ -92,6 +100,8 @@ describe('ResourceFormDialog', () => {
         specificatii: '4 canale, 50 MHz',
         timpPregatireMin: 10,
         reguliAcces: undefined,
+        pictograma: 'Electronica',
+        imagineBase64: 'ChQe',
       }),
     );
     expect(await screen.findByText('Resursa a fost salvată.')).toBeInTheDocument();

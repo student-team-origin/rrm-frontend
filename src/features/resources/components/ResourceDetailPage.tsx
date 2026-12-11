@@ -22,7 +22,7 @@ import { parseResourceId } from '../utils/resourcePaths';
 import { AvailabilityLegend } from './AvailabilityLegend';
 import { ResourceAvailabilityPanel } from './ResourceAvailabilityPanel';
 import { ResourceDetails } from './ResourceDetails';
-import { ResourceIllustration } from './ResourceIllustration';
+import { ResourceImage } from './ResourceImage';
 import { ResourceStatusChip } from './ResourceStatusChip';
 
 /** Mesajul pentru o resursă inexistentă (id greșit în URL sau resursă ștearsă). */
@@ -120,7 +120,7 @@ export function ResourceDetailPage() {
         }}
       >
         <Stack spacing={2} sx={{ minWidth: 0 }}>
-          {resource.denumire === 'Braț robotic UR5' && <ResourceIllustration />}
+          <ResourceImage resource={resource} variant="detail" />
           <Stack
             component="nav"
             direction="row"

@@ -12,7 +12,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useCreateResource, useUpdateResource } from '../hooks/useResourceMutations';
 import {
   isResourceFormField,
@@ -24,6 +24,8 @@ import {
 import type { Laboratory, Resource, ResourceCategory } from '../types';
 import { resourceErrorMessage, serverFieldErrors } from '../utils/resourceErrors';
 import { ResourceFormFields } from './ResourceFormFields';
+import { ResourceIconPicker } from './ResourceIconPicker';
+import { ResourceImageField } from './ResourceImageField';
 
 export type ResourceFormDialogProps = {
   /** Resursa editată; lipsește la adăugare. */
@@ -50,15 +52,22 @@ export function ResourceFormDialog({
   const createMutation = useCreateResource();
   const updateMutation = useUpdateResource();
   const [submitError, setSubmitError] = useState<string>();
+  const [readingImage, setReadingImage] = useState(false);
   const isEdit = resource?.id !== undefined;
 
   const form = useForm<ResourceFormValues>({
     resolver: zodResolver(resourceFormSchema),
     defaultValues: toResourceFormValues(resource),
   });
-  const { isSubmitting } = form.formState;
+  const { isSubmitting, errors } = form.formState;
+  const [pictograma, imagineBase64] = useWatch({
+    control: form.control,
+    name: ['pictograma', 'imagineBase64'],
+  });
+  const saveDisabled = isSubmitting || readingImage;
 
   const handleSave = form.handleSubmit(async (values) => {
+    if (readingImage) return;
     setSubmitError(undefined);
     const input = toResourceInput(values);
     try {
@@ -90,10 +99,17 @@ export function ResourceFormDialog({
       fullScreen={fullScreen}
       fullWidth
       maxWidth="sm"
-      aria-labelledby="resource-form-title"
+      aria-labelledby="resource-form-label"
     >
       <DialogTitle id="resource-form-title">
-        {isEdit ? 'Editează resursa' : 'Adaugă resursă'}
+        <Stack direction="row" alignItems="center" justifyContent="space-between">
+          <span id="resource-form-label">{isEdit ? 'Editează resursa' : 'Adaugă resursă'}</span>
+          <ResourceIconPicker
+            value={pictograma}
+            disabled={isSubmitting}
+            onChange={(icon) => form.setValue('pictograma', icon)}
+          />
+        </Stack>
       </DialogTitle>
       <DialogContent>
         <Stack
@@ -106,6 +122,17 @@ export function ResourceFormDialog({
         >
           {submitError && <Alert severity="error">{submitError}</Alert>}
           <ResourceFormFields form={form} categories={categories} labs={labs} />
+          <ResourceImageField
+            resource={{ ...resource, pictograma }}
+            value={imagineBase64}
+            error={errors.imagineBase64?.message}
+            disabled={saveDisabled}
+            onChange={(image) => {
+              form.clearErrors('imagineBase64');
+              form.setValue('imagineBase64', image);
+            }}
+            onReading={setReadingImage}
+          />
         </Stack>
       </DialogContent>
       <DialogActions>
@@ -116,7 +143,7 @@ export function ResourceFormDialog({
           type="submit"
           form="resource-form"
           variant="contained"
-          disabled={isSubmitting}
+          disabled={saveDisabled}
           startIcon={isSubmitting ? <CircularProgress size="1em" color="inherit" /> : undefined}
         >
           Salvează

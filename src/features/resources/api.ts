@@ -78,3 +78,12 @@ export async function changeResourceStatus(
   );
   return data;
 }
+
+/** Descarcă separat imaginea, cu autentificarea folosită de catalog. */
+export async function getResourceImage(id: number, signal?: AbortSignal): Promise<Blob> {
+  const { data } = await apiClient.get<Blob>(`/resources/${id}/image`, {
+    responseType: 'blob',
+    signal,
+  });
+  return data;
+}
