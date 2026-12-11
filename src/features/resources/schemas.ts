@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import type { Resource, ResourceInput } from './types';
-import { RESOURCE_ICON_KEYS } from './utils/resourceIcons';
 
 /**
  * Schema formularului de adăugare / editare resursă.
@@ -24,11 +23,6 @@ export const resourceFormSchema = z.object({
     .refine((value) => value === '' || Number(value) <= 1440, {
       message: 'Timpul de pregătire poate fi cel mult 1440 de minute.',
     }),
-  pictograma: z.custom<ResourceInput['pictograma']>(
-    (value) => value === undefined || RESOURCE_ICON_KEYS.some((key) => key === value),
-    'Alege o pictogramă disponibilă.',
-  ),
-  imagineBase64: z.string().max(2796204, 'Imaginea poate avea cel mult 2 MiB.').optional(),
   reguliAcces: z.string().trim().max(500, 'Regulile de acces pot avea cel mult 500 de caractere.'),
 });
 
@@ -49,7 +43,6 @@ export function toResourceFormValues(resource?: Resource): ResourceFormValues {
     specificatii: resource?.specificatii ?? '',
     timpPregatireMin: resource?.timpPregatireMin?.toString() ?? '0',
     reguliAcces: resource?.reguliAcces ?? '',
-    pictograma: resource?.pictograma,
   };
 }
 
@@ -62,7 +55,5 @@ export function toResourceInput(values: ResourceFormValues): ResourceInput {
     specificatii: values.specificatii || undefined,
     timpPregatireMin: values.timpPregatireMin === '' ? 0 : Number(values.timpPregatireMin),
     reguliAcces: values.reguliAcces || undefined,
-    ...(values.pictograma !== undefined && { pictograma: values.pictograma }),
-    ...(values.imagineBase64 !== undefined && { imagineBase64: values.imagineBase64 }),
   };
 }

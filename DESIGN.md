@@ -45,7 +45,7 @@ Clopoțelul din antet deschide panoul personal de notificări. Insigna indică n
 
 Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri compacte pe mobil. Detaliul resursei afișează starea, specificațiile și un calendar navigabil. Formularul de rezervare reutilizează câmpurile existente și afișează un rezumat al intervalului și grantului. Aprobările folosesc taburi segmentate, identitatea solicitantului și acțiuni contrastante.
 
-În Catalog, lista afișează pictograma resursei lângă denumire. Grila și detaliul afișează imaginea într-o suprafață cu colțuri rotunjite, cu pictograma ca substitut vizual. Formularul de administrare oferă selectorul de pictograme în antet și previzualizarea imaginii.
+În Catalog, lista afișează pictograma albastră pe fundal sur lângă denumire. Grila și detaliul folosesc ilustrația preinstalată asociată pictogramei, centrată pe o suprafață deschisă. Formularul de administrare afișează selectorul în stânga titlului, ca grilă de pictograme cu denumiri accesibile. Selecția explicită este păstrată în browser. Resursele existente primesc o ilustrație după denumire sau categorie, cu echipament generic ca opțiune implicită.
 
 ## Administrare utilizatori
 

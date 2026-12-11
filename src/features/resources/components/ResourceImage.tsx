@@ -1,73 +1,37 @@
-import { Box } from '@mui/material';
-import { skipToken, useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { alpha, Box } from '@mui/material';
 import { design } from '../../../theme';
-import { getResourceImage } from '../api';
-import { resourceKeys } from '../hooks/resourceKeys';
 import type { Resource } from '../types';
-import { ResourceIcon } from './ResourceIcon';
+import { getResourceIcon, RESOURCE_ICONS } from '../utils/resourceIcons';
+import { ResourceArtwork } from './ResourceArtwork';
 import { ResourceIllustration } from './ResourceIllustration';
 
 type ResourceImageProps = {
   resource: Resource;
-  variant: 'grid' | 'detail' | 'preview';
-  previewUrl?: string;
+  variant: 'grid' | 'detail';
 };
 
-/** Încarcă imaginea cu sesiunea curentă și afișează un substitut când nu este disponibilă. */
-export function ResourceImage({ resource, variant, previewUrl }: ResourceImageProps) {
-  const id = resource.id;
-  const image = useQuery({
-    queryKey: resourceKeys.image(id),
-    queryFn:
-      id !== undefined && resource.imagineDisponibila && previewUrl === undefined
-        ? ({ signal }) => getResourceImage(id, signal)
-        : skipToken,
-  });
-  const [objectUrl, setObjectUrl] = useState<{ blob: Blob; url: string }>();
-  const [failedUrl, setFailedUrl] = useState<string>();
-  const blob = image.data;
-
-  useEffect(() => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    setObjectUrl({ blob, url });
-    return () => URL.revokeObjectURL(url);
-  }, [blob]);
-
-  const src =
-    previewUrl ??
-    (resource.imagineDisponibila && blob && objectUrl?.blob === blob ? objectUrl.url : undefined);
-  const showImage = src !== undefined && src !== failedUrl;
-
-  if (variant === 'detail' && !showImage && resource.denumire === 'Braț robotic UR5') {
-    return <ResourceIllustration />;
-  }
+/** Ilustrația preinstalată care corespunde pictogramei resursei. */
+export function ResourceImage({ resource, variant }: ResourceImageProps) {
+  const key = getResourceIcon(resource);
+  const { label } = RESOURCE_ICONS[key];
 
   return (
     <Box
+      role="img"
+      aria-label={`Ilustrație: ${label}`}
       sx={{
         position: 'relative',
         display: 'grid',
         placeItems: 'center',
         width: '100%',
-        aspectRatio: variant === 'detail' ? '16 / 7' : '16 / 9',
+        aspectRatio: variant === 'detail' ? '16 / 7' : '8 / 3',
         overflow: 'hidden',
-        bgcolor: design.resourceHero,
+        bgcolor: (theme) => alpha(theme.palette.primary.dark, 0.08),
         borderRadius: `${design.surfaceRadius}px`,
+        containerType: 'inline-size',
       }}
     >
-      {showImage ? (
-        <Box
-          component="img"
-          src={src}
-          alt={resource.denumire ? `Imagine pentru ${resource.denumire}` : 'Imaginea resursei'}
-          onError={() => setFailedUrl(src)}
-          sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-        />
-      ) : (
-        <ResourceIcon icon={resource.pictograma} />
-      )}
+      {key === 'Robotica' ? <ResourceIllustration /> : <ResourceArtwork icon={key} />}
     </Box>
   );
 }

@@ -23,9 +23,9 @@ import {
 } from '../schemas';
 import type { Laboratory, Resource, ResourceCategory } from '../types';
 import { resourceErrorMessage, serverFieldErrors } from '../utils/resourceErrors';
+import { getResourceIcon, saveResourceIcon, type ResourceIconKey } from '../utils/resourceIcons';
 import { ResourceFormFields } from './ResourceFormFields';
 import { ResourceIconPicker } from './ResourceIconPicker';
-import { ResourceImageField } from './ResourceImageField';
 
 export type ResourceFormDialogProps = {
   /** Resursa editată; lipsește la adăugare. */
@@ -52,29 +52,35 @@ export function ResourceFormDialog({
   const createMutation = useCreateResource();
   const updateMutation = useUpdateResource();
   const [submitError, setSubmitError] = useState<string>();
-  const [readingImage, setReadingImage] = useState(false);
+  const [selectedIcon, setSelectedIcon] = useState<ResourceIconKey>();
   const isEdit = resource?.id !== undefined;
 
   const form = useForm<ResourceFormValues>({
     resolver: zodResolver(resourceFormSchema),
     defaultValues: toResourceFormValues(resource),
   });
-  const { isSubmitting, errors } = form.formState;
-  const [pictograma, imagineBase64] = useWatch({
-    control: form.control,
-    name: ['pictograma', 'imagineBase64'],
-  });
-  const saveDisabled = isSubmitting || readingImage;
+  const { isSubmitting } = form.formState;
+  const name = useWatch({ control: form.control, name: 'denumire' });
+  const categoryId = useWatch({ control: form.control, name: 'categorieId' });
+  const icon =
+    selectedIcon ??
+    getResourceIcon({
+      id: resource?.id,
+      denumire: name,
+      categorie: categories.find((category) => String(category.id) === categoryId),
+    });
 
   const handleSave = form.handleSubmit(async (values) => {
-    if (readingImage) return;
     setSubmitError(undefined);
     const input = toResourceInput(values);
     try {
-      if (resource?.id !== undefined) {
-        await updateMutation.mutateAsync({ id: resource.id, input });
-      } else {
-        await createMutation.mutateAsync(input);
+      const saved =
+        resource?.id !== undefined
+          ? await updateMutation.mutateAsync({ id: resource.id, input })
+          : await createMutation.mutateAsync(input);
+      const id = saved.id ?? resource?.id;
+      if (id !== undefined && selectedIcon !== undefined) {
+        saveResourceIcon(id, selectedIcon);
       }
       onSaved();
     } catch (error) {
@@ -102,13 +108,9 @@ export function ResourceFormDialog({
       aria-labelledby="resource-form-label"
     >
       <DialogTitle id="resource-form-title">
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
+        <Stack direction="row" alignItems="center" spacing={1}>
+          <ResourceIconPicker value={icon} disabled={isSubmitting} onChange={setSelectedIcon} />
           <span id="resource-form-label">{isEdit ? 'Editează resursa' : 'Adaugă resursă'}</span>
-          <ResourceIconPicker
-            value={pictograma}
-            disabled={isSubmitting}
-            onChange={(icon) => form.setValue('pictograma', icon)}
-          />
         </Stack>
       </DialogTitle>
       <DialogContent>
@@ -122,17 +124,6 @@ export function ResourceFormDialog({
         >
           {submitError && <Alert severity="error">{submitError}</Alert>}
           <ResourceFormFields form={form} categories={categories} labs={labs} />
-          <ResourceImageField
-            resource={{ ...resource, pictograma }}
-            value={imagineBase64}
-            error={errors.imagineBase64?.message}
-            disabled={saveDisabled}
-            onChange={(image) => {
-              form.clearErrors('imagineBase64');
-              form.setValue('imagineBase64', image);
-            }}
-            onReading={setReadingImage}
-          />
         </Stack>
       </DialogContent>
       <DialogActions>
@@ -143,7 +134,7 @@ export function ResourceFormDialog({
           type="submit"
           form="resource-form"
           variant="contained"
-          disabled={saveDisabled}
+          disabled={isSubmitting}
           startIcon={isSubmitting ? <CircularProgress size="1em" color="inherit" /> : undefined}
         >
           Salvează

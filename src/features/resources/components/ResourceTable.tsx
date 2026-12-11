@@ -16,6 +16,7 @@ import type { ChangeEvent, MouseEvent, ReactNode } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { design } from '../../../theme';
 import type { Resource } from '../types';
+import { getResourceIcon } from '../utils/resourceIcons';
 import { resourceDetailPath } from '../utils/resourcePaths';
 import { ResourceIcon } from './ResourceIcon';
 import { ResourceImage } from './ResourceImage';
@@ -178,7 +179,7 @@ export function ResourceTable({
                       spacing={1.5}
                       sx={{ mt: isGrid ? 1 : 0 }}
                     >
-                      {!isGrid && <ResourceIcon icon={resource.pictograma} />}
+                      {!isGrid && <ResourceIcon icon={getResourceIcon(resource)} />}
                       {resource.id === undefined ? (
                         resource.denumire
                       ) : (

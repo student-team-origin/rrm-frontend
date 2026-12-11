@@ -4,7 +4,7 @@ import { RESOURCE_ICONS, type ResourceIconKey } from '../utils/resourceIcons';
 
 /** Pictograma resursei, cu simbol generic pentru resursele fără o alegere salvată. */
 export function ResourceIcon({ icon }: { icon?: ResourceIconKey }) {
-  const { Icon } = RESOURCE_ICONS[icon ?? 'Echipament'] ?? RESOURCE_ICONS.Echipament;
+  const { Icon } = RESOURCE_ICONS[icon ?? 'Echipament'];
   return (
     <Box
       aria-hidden="true"
@@ -12,14 +12,14 @@ export function ResourceIcon({ icon }: { icon?: ResourceIconKey }) {
         width: design.markSize,
         height: design.markSize,
         bgcolor: 'action.selected',
-        color: 'text.secondary',
+        color: 'primary.main',
         borderRadius: 1,
         display: 'grid',
         placeItems: 'center',
         flexShrink: 0,
       }}
     >
-      {Icon ? <Icon fontSize="small" /> : <img src="/figma/box.svg" alt="" />}
+      <Icon fontSize="small" />
     </Box>
   );
 }
