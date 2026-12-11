@@ -24,7 +24,7 @@ export function NewReservationFields({ form, grants }: NewReservationFieldsProps
 
   return (
     <>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+      <Stack spacing={2}>
         <TextField
           label="Început"
           type="datetime-local"

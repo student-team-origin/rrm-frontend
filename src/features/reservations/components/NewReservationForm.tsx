@@ -1,14 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Alert,
-  Button,
-  CircularProgress,
-  DialogActions,
-  DialogContent,
-  Paper,
-  Stack,
-} from '@mui/material';
-import { useState } from 'react';
+import { Alert, Button, CircularProgress, Stack } from '@mui/material';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { getHttpStatus, toApiError } from '../../../api/client';
 import { useCreateReservation } from '../hooks/useCreateReservation';
@@ -32,15 +24,14 @@ import { CreateReservationErrorAlert } from './CreateReservationErrorAlert';
 import { ReservationSummary } from './ReservationSummary';
 import { NewReservationFields } from './NewReservationFields';
 
-/** Intervalul cu care se deschide formularul (de regulă, cel selectat în calendar). */
-export type ReservationDraft = { start?: Date; end?: Date };
+/** Intervalul selectat în calendar. */
+export type ReservationDraft = { start: Date; end: Date };
 
 export type NewReservationFormProps = {
   resourceId: number;
   resourceName: string;
   grants: Grant[];
-  draft: ReservationDraft;
-  onClose: () => void;
+  draft?: ReservationDraft;
   onCreated: (reservation: Reservation) => void;
 };
 
@@ -49,36 +40,49 @@ const schema = newReservationSchema();
 /** Mesajul când intervalul liber ales s-a terminat între timp. */
 const FREE_INTERVAL_GONE_TEXT = 'Intervalul liber ales s-a terminat între timp. Alege altul.';
 
-/** Conținutul și butoanele dialogului „Rezervare nouă”, cu validare și erorile 400 / 409 / 422. */
+/** Formularul de rezervare cu validare și erori afișate lângă câmpuri. */
 export function NewReservationForm({
   resourceId,
   resourceName,
   grants,
   draft,
-  onClose,
   onCreated,
 }: NewReservationFormProps) {
   const createReservation = useCreateReservation();
   const [submitError, setSubmitError] = useState<CreateReservationError>();
   const [notice, setNotice] = useState<string>();
   const usableGrants = grants.filter((grant) => isGrantUsable(grant));
+  const defaultGrantId = usableGrants.length === 1 ? String(usableGrants[0]?.id) : '';
   const form = useForm<NewReservationValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      start: toDateTimeInput(draft.start),
-      sfarsit: toDateTimeInput(draft.end),
-      // Cu un singur grant utilizabil, nu are rost să-l mai aleagă utilizatorul.
-      grantId: usableGrants.length === 1 ? String(usableGrants[0]?.id) : '',
+      start: '',
+      sfarsit: '',
+      grantId: defaultGrantId,
       scop: '',
     },
   });
+  const { setValue, clearErrors } = form;
   const isSubmitting = createReservation.isPending;
+
+  useEffect(() => {
+    if (!draft) return;
+    setValue('start', toDateTimeInput(draft.start), { shouldDirty: true });
+    setValue('sfarsit', toDateTimeInput(draft.end), { shouldDirty: true });
+    clearErrors(['start', 'sfarsit']);
+    setSubmitError(undefined);
+    setNotice(undefined);
+  }, [draft, setValue, clearErrors]);
 
   const handleSubmit = form.handleSubmit(async (values) => {
     setSubmitError(undefined);
     setNotice(undefined);
     try {
-      onCreated(await createReservation.mutateAsync(toReservationInput(resourceId, values)));
+      const reservation = await createReservation.mutateAsync(
+        toReservationInput(resourceId, values),
+      );
+      form.reset({ start: '', sfarsit: '', grantId: defaultGrantId, scop: '' });
+      onCreated(reservation);
     } catch (error) {
       showError(error);
     }
@@ -119,50 +123,31 @@ export function NewReservationForm({
   };
 
   return (
-    <>
-      <DialogContent
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 3fr) minmax(0, 2fr)' },
-          gap: 2,
-          alignItems: 'start',
-        }}
+    <Stack
+      component="form"
+      aria-labelledby="new-reservation-title"
+      noValidate
+      onSubmit={handleSubmit}
+      spacing={2}
+      sx={{ minWidth: 0 }}
+    >
+      {submitError && (
+        <CreateReservationErrorAlert
+          error={submitError}
+          onPickFreeInterval={handlePickFreeInterval}
+        />
+      )}
+      {notice && <Alert severity="info">{notice}</Alert>}
+      <NewReservationFields form={form} grants={grants} />
+      <ReservationSummary form={form} grants={grants} resourceName={resourceName} />
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={isSubmitting}
+        startIcon={isSubmitting ? <CircularProgress size="1em" color="inherit" /> : undefined}
       >
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <Stack
-            component="form"
-            id="new-reservation-form"
-            noValidate
-            onSubmit={handleSubmit}
-            spacing={2}
-            sx={{ minWidth: 0 }}
-          >
-            {submitError && (
-              <CreateReservationErrorAlert
-                error={submitError}
-                onPickFreeInterval={handlePickFreeInterval}
-              />
-            )}
-            {notice && <Alert severity="info">{notice}</Alert>}
-            <NewReservationFields form={form} grants={grants} />
-          </Stack>
-        </Paper>
-        <ReservationSummary form={form} grants={grants} resourceName={resourceName} />
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={isSubmitting}>
-          Renunță
-        </Button>
-        <Button
-          type="submit"
-          form="new-reservation-form"
-          variant="contained"
-          disabled={isSubmitting}
-          startIcon={isSubmitting ? <CircularProgress size="1em" color="inherit" /> : undefined}
-        >
-          Trimite cererea
-        </Button>
-      </DialogActions>
-    </>
+        Trimite cererea
+      </Button>
+    </Stack>
   );
 }
