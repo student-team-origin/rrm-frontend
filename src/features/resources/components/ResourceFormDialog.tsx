@@ -12,7 +12,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useCreateResource, useUpdateResource } from '../hooks/useResourceMutations';
 import {
   isResourceFormField,
@@ -23,7 +23,9 @@ import {
 } from '../schemas';
 import type { Laboratory, Resource, ResourceCategory } from '../types';
 import { resourceErrorMessage, serverFieldErrors } from '../utils/resourceErrors';
+import { getResourceIcon, saveResourceIcon, type ResourceIconKey } from '../utils/resourceIcons';
 import { ResourceFormFields } from './ResourceFormFields';
+import { ResourceIconPicker } from './ResourceIconPicker';
 
 export type ResourceFormDialogProps = {
   /** Resursa editată; lipsește la adăugare. */
@@ -50,6 +52,7 @@ export function ResourceFormDialog({
   const createMutation = useCreateResource();
   const updateMutation = useUpdateResource();
   const [submitError, setSubmitError] = useState<string>();
+  const [selectedIcon, setSelectedIcon] = useState<ResourceIconKey>();
   const isEdit = resource?.id !== undefined;
 
   const form = useForm<ResourceFormValues>({
@@ -57,15 +60,27 @@ export function ResourceFormDialog({
     defaultValues: toResourceFormValues(resource),
   });
   const { isSubmitting } = form.formState;
+  const name = useWatch({ control: form.control, name: 'denumire' });
+  const categoryId = useWatch({ control: form.control, name: 'categorieId' });
+  const icon =
+    selectedIcon ??
+    getResourceIcon({
+      id: resource?.id,
+      denumire: name,
+      categorie: categories.find((category) => String(category.id) === categoryId),
+    });
 
   const handleSave = form.handleSubmit(async (values) => {
     setSubmitError(undefined);
     const input = toResourceInput(values);
     try {
-      if (resource?.id !== undefined) {
-        await updateMutation.mutateAsync({ id: resource.id, input });
-      } else {
-        await createMutation.mutateAsync(input);
+      const saved =
+        resource?.id !== undefined
+          ? await updateMutation.mutateAsync({ id: resource.id, input })
+          : await createMutation.mutateAsync(input);
+      const id = saved.id ?? resource?.id;
+      if (id !== undefined && selectedIcon !== undefined) {
+        saveResourceIcon(id, selectedIcon);
       }
       onSaved();
     } catch (error) {
@@ -90,10 +105,13 @@ export function ResourceFormDialog({
       fullScreen={fullScreen}
       fullWidth
       maxWidth="sm"
-      aria-labelledby="resource-form-title"
+      aria-labelledby="resource-form-label"
     >
       <DialogTitle id="resource-form-title">
-        {isEdit ? 'Editează resursa' : 'Adaugă resursă'}
+        <Stack direction="row" alignItems="center" spacing={1}>
+          <ResourceIconPicker value={icon} disabled={isSubmitting} onChange={setSelectedIcon} />
+          <span id="resource-form-label">{isEdit ? 'Editează resursa' : 'Adaugă resursă'}</span>
+        </Stack>
       </DialogTitle>
       <DialogContent>
         <Stack

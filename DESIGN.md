@@ -45,6 +45,8 @@ Clopoțelul din antet deschide panoul personal de notificări. Insigna indică n
 
 Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri compacte pe mobil. Detaliul resursei afișează starea, specificațiile și un calendar navigabil. Formularul de rezervare reutilizează câmpurile existente și afișează un rezumat al intervalului și grantului. Aprobările folosesc taburi segmentate, identitatea solicitantului și acțiuni contrastante.
 
+În Catalog, lista afișează pictograma albastră pe fundal sur lângă denumire. Grila și detaliul folosesc ilustrația preinstalată asociată pictogramei, centrată pe o suprafață deschisă. Formularul de administrare afișează selectorul în stânga titlului, ca grilă de pictograme cu denumiri accesibile. Selecția explicită este păstrată în browser. Resursele existente primesc o ilustrație după denumire sau categorie, cu echipament generic ca opțiune implicită.
+
 ## Administrare utilizatori
 
 Pagina Utilizatori (TO-79) nu are încă un frame dedicat în Figma. Refolosește tiparul din Catalog: titlul cu numărul de rezultate și butonul principal în dreapta, bara de filtre pe fundal alb, tabelul în suprafața cu `design.surfaceRadius` și dialogurile de formular (ecran complet pe mobil). Rolurile apar ca chip-uri conturate, cu scopul după „·”, iar starea contului ca chip `success` (Activ) sau neutru (Inactiv). Pictograma din meniu este `PeopleAltOutlined` din MUI.

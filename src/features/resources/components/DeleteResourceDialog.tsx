@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import { useDeleteResource } from '../hooks/useResourceMutations';
 import type { Resource } from '../types';
+import { clearResourceIcon } from '../utils/resourceIcons';
 import { resourceErrorMessage } from '../utils/resourceErrors';
 
 export type DeleteResourceDialogProps = {
@@ -24,10 +25,16 @@ export function DeleteResourceDialog({ resource, onClose, onDeleted }: DeleteRes
   const isDeleting = deleteMutation.isPending;
 
   const handleConfirm = () => {
-    if (resource.id === undefined) {
+    const id = resource.id;
+    if (id === undefined) {
       return;
     }
-    deleteMutation.mutate(resource.id, { onSuccess: onDeleted });
+    deleteMutation.mutate(id, {
+      onSuccess: () => {
+        clearResourceIcon(id);
+        onDeleted();
+      },
+    });
   };
 
   return (

@@ -1,5 +1,4 @@
 import {
-  Box,
   Link,
   Paper,
   Skeleton,
@@ -17,7 +16,10 @@ import type { ChangeEvent, MouseEvent, ReactNode } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { design } from '../../../theme';
 import type { Resource } from '../types';
+import { getResourceIcon } from '../utils/resourceIcons';
 import { resourceDetailPath } from '../utils/resourcePaths';
+import { ResourceIcon } from './ResourceIcon';
+import { ResourceImage } from './ResourceImage';
 import { ResourceStatusChip } from './ResourceStatusChip';
 
 /** Variantele din „Rânduri pe pagină”. */
@@ -170,20 +172,14 @@ export function ResourceTable({
                   }}
                 >
                   <TableCell sx={{ fontWeight: 'fontWeightMedium', whiteSpace: 'nowrap' }}>
-                    <Stack direction="row" alignItems="center" spacing={1.5}>
-                      <Box
-                        sx={{
-                          width: design.markSize,
-                          height: design.markSize,
-                          bgcolor: 'action.selected',
-                          borderRadius: 1,
-                          display: 'grid',
-                          placeItems: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <img src="/figma/box.svg" alt="" />
-                      </Box>
+                    {isGrid && <ResourceImage resource={resource} variant="grid" />}
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      spacing={1.5}
+                      sx={{ mt: isGrid ? 1 : 0 }}
+                    >
+                      {!isGrid && <ResourceIcon icon={getResourceIcon(resource)} />}
                       {resource.id === undefined ? (
                         resource.denumire
                       ) : (
