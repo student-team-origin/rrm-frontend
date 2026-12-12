@@ -4,10 +4,12 @@ import dayjs from 'dayjs';
 import { httpError } from '../../../api/testUtils';
 import { routes } from '../../../routes/routes';
 import { renderWithProviders } from '../../../test/renderWithProviders';
+import { getGrants } from '../../reservations/api';
 import { getLabs, getResource, getResourceAvailability } from '../api';
 import type { Resource } from '../types';
 
 vi.mock('../api');
+vi.mock('../../reservations/api');
 
 const RESOURCE: Resource = {
   id: 15,
@@ -30,6 +32,7 @@ function calendar() {
 
 describe('ResourceDetailPage', () => {
   beforeEach(() => {
+    vi.mocked(getGrants).mockResolvedValue([]);
     vi.mocked(getResource).mockResolvedValue(RESOURCE);
     vi.mocked(getLabs).mockResolvedValue([
       { id: 2, denumire: 'Laborator Robotică', locatie: 'Corp C, C204' },
@@ -43,7 +46,7 @@ describe('ResourceDetailPage', () => {
     ]);
   });
 
-  it('afișează datele resursei și butonul „Rezervă” pentru o resursă activă', async () => {
+  it('afișează datele resursei și formularul integrat pentru o resursă activă', async () => {
     renderWithProviders(routes, '/resources/15');
 
     const title = await screen.findByRole('heading', { name: 'Braț robotic UR5', level: 1 });
@@ -57,7 +60,8 @@ describe('ResourceDetailPage', () => {
     expect(details.getByText('15 min după fiecare rezervare')).toBeInTheDocument();
     expect(details.getByText('6 axe, sarcină utilă 5 kg, rază 850 mm')).toBeInTheDocument();
     expect(details.getByText('Necesită instruire SSM')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rezervă' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Rezervă această resursă' })).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('afișează în calendar intervalele ocupate, colorate după stare, cu timpul de pregătire', async () => {
@@ -99,13 +103,18 @@ describe('ResourceDetailPage', () => {
   it.each([
     ['Mentenanta', 'Resursa este în mentenanță și nu poate fi rezervată până nu redevine activă.'],
     ['Defecta', 'Resursa este defectă și nu poate fi rezervată până nu redevine activă.'],
-  ] as const)('nu are buton „Rezervă” pentru o resursă în starea %s', async (stare, message) => {
-    vi.mocked(getResource).mockResolvedValue({ ...RESOURCE, stare });
-    renderWithProviders(routes, '/resources/15');
+  ] as const)(
+    'nu afișează formularul de rezervare pentru o resursă în starea %s',
+    async (stare, message) => {
+      vi.mocked(getResource).mockResolvedValue({ ...RESOURCE, stare });
+      renderWithProviders(routes, '/resources/15');
 
-    expect(await screen.findByText(message)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Rezervă' })).not.toBeInTheDocument();
-  });
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      expect(
+        screen.queryByRole('region', { name: 'Rezervă această resursă' }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it('afișează un mesaj pentru o resursă inexistentă, fără să ceară disponibilitatea', async () => {
     vi.mocked(getResource).mockRejectedValue(

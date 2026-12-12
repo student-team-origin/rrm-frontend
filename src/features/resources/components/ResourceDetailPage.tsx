@@ -1,20 +1,10 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import {
-  Alert,
-  Box,
-  Button,
-  LinearProgress,
-  Paper,
-  Snackbar,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Button, LinearProgress, Snackbar, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { getHttpStatus, toApiError } from '../../../api/client';
 import { design } from '../../../theme';
-import { NewReservationDialog } from '../../reservations/components/NewReservationDialog';
+import { NewReservationPanel } from '../../reservations/components/NewReservationPanel';
 import type { ReservationDraft } from '../../reservations/components/NewReservationForm';
 import { useLabs } from '../hooks/useLabs';
 import { useResource } from '../hooks/useResource';
@@ -33,14 +23,14 @@ const CREATED_TEXT = 'Cererea a fost trimisă și așteaptă aprobarea.';
 
 /**
  * Pagina „Detaliu resursă” (`/resources/:resourceId`): datele resursei și calendarul ei de
- * disponibilitate. Pentru o resursă activă, butonul „Rezervă” sau un interval liber selectat în
- * calendar deschide dialogul „Rezervare nouă”.
+ * disponibilitate. Pentru o resursă activă, formularul este integrat în pagină și poate prelua
+ * intervalul selectat în calendar.
  */
 export function ResourceDetailPage() {
   const resourceId = parseResourceId(useParams().resourceId);
   const resourceQuery = useResource(resourceId);
   const labs = useLabs();
-  const [draft, setDraft] = useState<ReservationDraft>();
+  const [draft, setDraft] = useState<ReservationDraft & { resourceId: number }>();
   const [createdOpen, setCreatedOpen] = useState(false);
 
   const resource = resourceQuery.data;
@@ -94,6 +84,12 @@ export function ResourceDetailPage() {
   }
 
   const isBookable = resource.stare === 'Activa';
+  const handleSelectInterval = (interval: ReservationDraft) => {
+    setDraft({ ...interval, resourceId });
+    const panel = document.getElementById('rezervare-resursa');
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView?.({ block: 'nearest' });
+  };
 
   return (
     <>
@@ -114,7 +110,10 @@ export function ResourceDetailPage() {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 7fr) minmax(0, 4fr)' },
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            lg: isBookable ? 'minmax(0, 7fr) minmax(0, 4fr)' : 'minmax(0, 1fr)',
+          },
           gap: 2.5,
           alignItems: 'start',
         }}
@@ -135,31 +134,18 @@ export function ResourceDetailPage() {
             <ResourceDetails resource={resource} laboratory={laboratory} />
           </Box>
         </Stack>
-        <Paper
-          component="aside"
-          variant="outlined"
-          sx={{ p: 2.5, borderRadius: `${design.surfaceRadius}px`, gridRow: { xs: 1, lg: 'auto' } }}
-        >
-          <Stack spacing={1.5}>
-            <Typography variant="h6" component="h2">
-              Rezervă această resursă
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {isBookable
-                ? 'Alege intervalul și grantul pentru cererea de rezervare.'
-                : 'Resursa nu acceptă rezervări în starea curentă.'}
-            </Typography>
-            {isBookable && (
-              <Button
-                variant="contained"
-                startIcon={<EventAvailableIcon />}
-                onClick={() => setDraft({})}
-              >
-                Rezervă
-              </Button>
-            )}
-          </Stack>
-        </Paper>
+        {isBookable && (
+          <NewReservationPanel
+            key={resourceId}
+            resourceId={resourceId}
+            resourceName={resource.denumire ?? `Resursa #${resourceId}`}
+            draft={draft?.resourceId === resourceId ? draft : undefined}
+            onCreated={() => {
+              setDraft(undefined);
+              setCreatedOpen(true);
+            }}
+          />
+        )}
       </Box>
 
       <Box
@@ -172,29 +158,17 @@ export function ResourceDetailPage() {
         </Typography>
         {isBookable && (
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Selectează în calendar un interval liber ca să-l rezervi.
+            Selectează în calendar un interval liber pentru a-l completa în formular.
           </Typography>
         )}
         <ResourceAvailabilityPanel
           resourceId={resourceId}
           resource={resource}
-          onSelectInterval={isBookable ? setDraft : undefined}
+          onSelectInterval={isBookable ? handleSelectInterval : undefined}
         />
         <AvailabilityLegend />
       </Box>
 
-      {draft && (
-        <NewReservationDialog
-          resourceId={resourceId}
-          resourceName={resource.denumire ?? `Resursa #${resourceId}`}
-          draft={draft}
-          onClose={() => setDraft(undefined)}
-          onCreated={() => {
-            setDraft(undefined);
-            setCreatedOpen(true);
-          }}
-        />
-      )}
       <Snackbar
         open={createdOpen}
         autoHideDuration={8000}

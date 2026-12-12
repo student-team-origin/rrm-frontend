@@ -48,14 +48,13 @@ describe('Fluxul de rezervare și aprobare', () => {
       login(student, password);
       cy.get('input[placeholder="Denumire sau specificații"]').type(resource);
       cy.contains('tr', resource).click();
-      cy.contains('button', /^Rezervă$/).click();
-      cy.get('[role="dialog"]').within(() => {
+      cy.get('form[aria-labelledby="new-reservation-title"]').within(() => {
         cy.get('input[name="start"]').type(start.format(format));
         cy.get('input[name="sfarsit"]').type(end.format(format));
         cy.get('[role="combobox"]').click();
       });
       cy.contains('[role="option"]', grant).click();
-      cy.get('[role="dialog"]').within(() => {
+      cy.get('form[aria-labelledby="new-reservation-title"]').within(() => {
         cy.get('textarea[name="scop"]').type(purpose);
         cy.intercept('POST', '**/api/v1/reservations').as('createReservation');
         cy.contains('button', 'Trimite cererea').click();

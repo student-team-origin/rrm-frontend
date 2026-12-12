@@ -43,7 +43,7 @@ Clopoțelul din antet deschide panoul personal de notificări. Insigna indică n
 | Rezervările mele și formular | [Rezervările mele](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-1852) · [Rezervare nouă](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-2057) |
 | Aprobări                     | [Desktop](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-443) · [Mobil](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-1559)                    |
 
-Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri compacte pe mobil. Detaliul resursei afișează starea, specificațiile și un calendar navigabil. Formularul de rezervare reutilizează câmpurile existente și afișează un rezumat al intervalului și grantului. Aprobările folosesc taburi segmentate, identitatea solicitantului și acțiuni contrastante.
+Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri compacte pe mobil. Detaliul resursei afișează starea, specificațiile și un calendar navigabil. Formularul de rezervare apare într-un card în dreapta detaliilor resursei pe desktop și sub detalii pe ecrane înguste. Afișează rezumatul intervalului și grantului. Selectarea unui interval în calendar completează datele din formular și mută focusul la card. Aprobările folosesc taburi segmentate, identitatea solicitantului și acțiuni contrastante.
 
 ## Administrare utilizatori
 
