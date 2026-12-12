@@ -1,3 +1,4 @@
+import type { components } from '../../api/schema';
 import { apiClient } from '../../api/client';
 import type {
   AuthTokens,
@@ -41,4 +42,17 @@ export async function requestTwoFactorEmail(request: TwoFactorEmailRequest): Pro
 export async function exchangeSsoCode(request: SsoExchangeRequest): Promise<LoginResponse> {
   const { data } = await apiClient.post<LoginResponse>('/auth/sso/exchange', request);
   return data;
+}
+
+export async function requestPasswordReset(
+  request: components['schemas']['PasswordResetRequest'],
+): Promise<void> {
+  await apiClient.post('/auth/forgot-password', request);
+}
+
+export async function setPassword(
+  request: components['schemas']['PasswordChangeRequest'],
+  initial: boolean,
+): Promise<void> {
+  await apiClient.post(initial ? '/auth/initial-password' : '/auth/reset-password', request);
 }
