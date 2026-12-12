@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { httpError } from '../../../api/testUtils';
@@ -69,7 +70,12 @@ describe('ResourceFormDialog', () => {
     expect(createResource).not.toHaveBeenCalled();
   });
 
-  it('creează resursa cu datele introduse și reîncarcă lista', async () => {
+  it('creează resursa și păstrează pictograma doar în browser', async () => {
+    const setItem = vi.fn();
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem });
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
     vi.mocked(createResource).mockResolvedValue({ ...UR5, id: 99 });
     const user = await openPage();
     await user.click(screen.getByRole('button', { name: 'Adaugă resursă' }));
@@ -81,6 +87,14 @@ describe('ResourceFormDialog', () => {
     const buffer = screen.getByRole('spinbutton', { name: 'Timp pregătire (min)' });
     await user.clear(buffer);
     await user.type(buffer, '10');
+    await user.click(screen.getByRole('button', { name: /Alege pictograma resursei/ }));
+    const picker = screen.getByRole('dialog', { name: 'Pictograme pentru resurse' });
+    expect(within(picker).getAllByRole('button')).toHaveLength(21);
+    await user.click(within(picker).getByRole('button', { name: 'Microscop' }));
+    expect(
+      screen.getByRole('button', { name: 'Alege pictograma resursei: Microscop' }),
+    ).toBeVisible();
+
     const listCallsBeforeSave = vi.mocked(getResources).mock.calls.length;
     await user.click(screen.getByRole('button', { name: 'Salvează' }));
 
@@ -95,6 +109,7 @@ describe('ResourceFormDialog', () => {
       }),
     );
     expect(await screen.findByText('Resursa a fost salvată.')).toBeInTheDocument();
+    expect(setItem).toHaveBeenCalledWith('rrm.resource-icon.99', 'Microscopie');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await waitFor(() =>
       expect(vi.mocked(getResources).mock.calls.length).toBeGreaterThan(listCallsBeforeSave),

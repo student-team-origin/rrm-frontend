@@ -1,3 +1,4 @@
+import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import InsertChartOutlinedIcon from '@mui/icons-material/InsertChartOutlined';
@@ -24,6 +25,7 @@ import { design } from '../../theme';
 type NavItem = { label: string; to: string; icon: string | ReactElement; roles?: Role[] };
 
 const NAV_ITEMS: NavItem[] = [
+  { label: 'Dashboard', to: '/dashboard', icon: <DashboardOutlinedIcon fontSize="small" /> },
   { label: 'Catalog resurse', to: '/resources', icon: 'box' },
   { label: 'Calendar', to: '/calendar', icon: <CalendarMonthIcon fontSize="small" /> },
   { label: 'Rezervările mele', to: '/reservations', icon: 'reservations' },

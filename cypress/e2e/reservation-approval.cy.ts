@@ -19,7 +19,7 @@ function login(email: string, password: string) {
   cy.get('#login-password').should('be.visible').type(password, { log: false });
   cy.contains('button', 'Intră în cont').click();
   cy.wait('@login').its('response.statusCode').should('eq', 200);
-  cy.location('pathname').should('eq', '/resources');
+  cy.location('pathname').should('eq', '/dashboard');
 }
 
 function approve(purpose: string, status: string) {
@@ -46,16 +46,17 @@ describe('Fluxul de rezervare și aprobare', () => {
       const password = typeof E2E_PASSWORD === 'string' ? E2E_PASSWORD : 'parola123';
 
       login(student, password);
+      cy.contains('a', 'Rezervare nouă').click();
+      cy.location('pathname').should('eq', '/resources');
       cy.get('input[placeholder="Denumire sau specificații"]').type(resource);
       cy.contains('tr', resource).click();
-      cy.contains('button', /^Rezervă$/).click();
-      cy.get('[role="dialog"]').within(() => {
+      cy.get('form[aria-labelledby="new-reservation-title"]').within(() => {
         cy.get('input[name="start"]').type(start.format(format));
         cy.get('input[name="sfarsit"]').type(end.format(format));
         cy.get('[role="combobox"]').click();
       });
       cy.contains('[role="option"]', grant).click();
-      cy.get('[role="dialog"]').within(() => {
+      cy.get('form[aria-labelledby="new-reservation-title"]').within(() => {
         cy.get('textarea[name="scop"]').type(purpose);
         cy.intercept('POST', '**/api/v1/reservations').as('createReservation');
         cy.contains('button', 'Trimite cererea').click();

@@ -43,7 +43,9 @@ Clopoțelul din antet deschide panoul personal de notificări. Insigna indică n
 | Rezervările mele și formular | [Rezervările mele](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-1852) · [Rezervare nouă](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-2057) |
 | Aprobări                     | [Desktop](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-443) · [Mobil](https://www.figma.com/design/3s2Txk44HuZu78LNQMWSP2/ResearchResourceManager?node-id=120-1559)                    |
 
-Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri compacte pe mobil. Detaliul resursei afișează starea, specificațiile și un calendar navigabil. Formularul de rezervare reutilizează câmpurile existente și afișează un rezumat al intervalului și grantului. Aprobările folosesc taburi segmentate, identitatea solicitantului și acțiuni contrastante.
+Catalogul folosește rânduri pe desktop, cu opțiune de grilă, și carduri compacte pe mobil. Detaliul resursei afișează starea, specificațiile și un calendar navigabil. Formularul de rezervare apare într-un card în dreapta detaliilor resursei pe desktop și sub detalii pe ecrane înguste. Afișează rezumatul intervalului și grantului. Selectarea unui interval în calendar completează datele din formular și mută focusul la card. Aprobările folosesc taburi segmentate, identitatea solicitantului și acțiuni contrastante.
+
+În Catalog, lista afișează pictograma albastră pe fundal sur lângă denumire. Grila și detaliul folosesc ilustrația preinstalată asociată pictogramei, centrată pe o suprafață deschisă. Formularul de administrare afișează selectorul în stânga titlului, ca grilă de pictograme cu denumiri accesibile. Selecția explicită este păstrată în browser. Resursele existente primesc o ilustrație după denumire sau categorie, cu echipament generic ca opțiune implicită.
 
 ## Administrare utilizatori
 
@@ -58,3 +60,7 @@ Pagina Granturi (TO-81) nu are încă un frame dedicat în Figma. Fiecare grant 
 Pagina Rapoarte (TO-49) nu are încă un frame dedicat în Figma. Filtrele (perioadă, laborator, grant, Resetează) stau pe un singur rând deasupra graficelor. Indicatorii sunt plăci `Paper` conturate, cu valoarea mare și o explicație scurtă. Graficele Recharts au o singură serie fiecare, deci o singură culoare (`primary`) și nicio legendă: bare cu colțurile de date rotunjite la 4px, grilă și axe discrete (`divider`, `text.secondary`), tooltip la hover și eticheta valorii doar la capătul barelor orizontale. Fiecare grafic are și un tabel cu aceleași date, ascuns vizual, pentru cititoarele de ecran. Pictograma din meniu este `InsertChartOutlined` din MUI.
 
 Câmpurile de tarif și cost din prototip nu sunt disponibile în contractul curent. Filtrul „Disponibil la” din Catalog folosește un selector de dată. Afișează resursele active libere pe durata întregii zile în fusul Europe/Bucharest. Calendarul resursei folosește disponibilitatea furnizată deja de API.
+
+## Dashboard personal
+
+Pagina `/dashboard` urmează frame-ul **03 · Dashboard**. Antetul personal și acțiunea „Rezervare nouă” preced indicatorii. Bannerul de check-in apare în fereastra permisă. Rezervările oferă acces la detalii și anulare, iar coloana laterală afișează notificările recente și soldul grantului selectat. Panourile se așază unul sub altul pe ecrane înguste. Indicatorul de disponibilitate folosește aceeași zi calendaristică din Europe/Bucharest ca filtrul Catalogului.

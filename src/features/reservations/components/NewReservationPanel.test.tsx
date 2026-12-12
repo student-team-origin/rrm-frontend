@@ -5,11 +5,24 @@ import { httpError } from '../../../api/testUtils';
 import { routes } from '../../../routes/routes';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 import { getLabs, getResource, getResourceAvailability } from '../../resources/api';
+import type { AvailabilityCalendarProps } from '../../resources/components/AvailabilityCalendar';
 import { createReservation, getGrants, getMyReservations } from '../api';
 import type { Grant, Reservation } from '../types';
 
 vi.mock('../../resources/api');
 vi.mock('../api');
+vi.mock('../../resources/components/AvailabilityCalendar', () => ({
+  AvailabilityCalendar: ({ onSelect }: AvailabilityCalendarProps) => (
+    <button
+      type="button"
+      onClick={() =>
+        onSelect?.({ start: TOMORROW.hour(14).toDate(), end: TOMORROW.hour(16).toDate() })
+      }
+    >
+      Selectează intervalul 14:00–16:00
+    </button>
+  ),
+}));
 
 const GRANTS: Grant[] = [
   { id: 3, cod: 'PN-III-P4-2026', oreAlocate: 120, oreConsumate: 78, oreRamase: 42 },
@@ -32,31 +45,31 @@ const CREATED: Reservation = {
   scop: 'Testare traiectorii',
 };
 
-async function openDialog() {
+async function openForm() {
   const user = userEvent.setup();
   renderWithProviders(routes, '/resources/15');
-  await user.click(await screen.findByRole('button', { name: 'Rezervă' }));
-  const dialog = await screen.findByRole('dialog', { name: /Rezervare nouă/ });
-  return { user, dialog: within(dialog) };
+  const panel = await screen.findByRole('region', { name: 'Rezervă această resursă' });
+  await waitFor(() => expect(within(panel).queryByRole('progressbar')).not.toBeInTheDocument());
+  return { user, panel: within(panel) };
 }
 
 async function fillForm(
   user: ReturnType<typeof userEvent.setup>,
-  dialog: ReturnType<typeof within>,
+  panel: ReturnType<typeof within>,
   grant = 'PN-III-P4-2026',
 ) {
-  fireEvent.change(dialog.getByLabelText(/Început/), {
+  fireEvent.change(panel.getByLabelText(/Început/), {
     target: { value: START.format('YYYY-MM-DDTHH:mm') },
   });
-  fireEvent.change(dialog.getByLabelText(/Sfârșit/), {
+  fireEvent.change(panel.getByLabelText(/Sfârșit/), {
     target: { value: END.format('YYYY-MM-DDTHH:mm') },
   });
-  await user.click(dialog.getByRole('combobox', { name: /Grant/ }));
+  await user.click(panel.getByRole('combobox', { name: /Grant/ }));
   await user.click(await screen.findByRole('option', { name: new RegExp(grant) }));
-  await user.type(dialog.getByLabelText(/Scopul rezervării/), 'Testare traiectorii');
+  await user.type(panel.getByLabelText(/Scopul rezervării/), 'Testare traiectorii');
 }
 
-describe('NewReservationDialog', () => {
+describe('NewReservationPanel', () => {
   beforeEach(() => {
     vi.mocked(getResource).mockResolvedValue({
       id: 15,
@@ -69,18 +82,18 @@ describe('NewReservationDialog', () => {
   });
 
   it('afișează granturile cu orele rămase și validează câmpurile obligatorii', async () => {
-    const { user, dialog } = await openDialog();
+    const { user, panel } = await openForm();
 
-    await user.click(dialog.getByRole('combobox', { name: /Grant/ }));
+    await user.click(panel.getByRole('combobox', { name: /Grant/ }));
     expect(
       await screen.findByRole('option', { name: 'PN-III-P4-2026 · 42 h rămase' }),
     ).toBeVisible();
     await user.keyboard('{Escape}');
-    await user.click(dialog.getByRole('button', { name: 'Trimite cererea' }));
+    await user.click(panel.getByRole('button', { name: 'Trimite cererea' }));
 
-    expect(await dialog.findByText('Alege începutul intervalului.')).toBeInTheDocument();
-    expect(dialog.getByText('Alege grantul pe care se rezervă.')).toBeInTheDocument();
-    expect(dialog.getByText('Scopul este obligatoriu.')).toBeInTheDocument();
+    expect(await panel.findByText('Alege începutul intervalului.')).toBeInTheDocument();
+    expect(panel.getByText('Alege grantul pe care se rezervă.')).toBeInTheDocument();
+    expect(panel.getByText('Scopul este obligatoriu.')).toBeInTheDocument();
     expect(createReservation).not.toHaveBeenCalled();
   });
 
@@ -92,11 +105,11 @@ describe('NewReservationDialog', () => {
       total: 1,
       items: [CREATED],
     });
-    const { user, dialog } = await openDialog();
+    const { user, panel } = await openForm();
 
-    await fillForm(user, dialog);
-    expect(dialog.getByText('Durata: 2 h')).toBeInTheDocument();
-    await user.click(dialog.getByRole('button', { name: 'Trimite cererea' }));
+    await fillForm(user, panel);
+    expect(panel.getByText('Durata: 2 h')).toBeInTheDocument();
+    await user.click(panel.getByRole('button', { name: 'Trimite cererea' }));
 
     expect(createReservation).toHaveBeenCalledWith({
       resursaId: 15,
@@ -106,10 +119,28 @@ describe('NewReservationDialog', () => {
       scop: 'Testare traiectorii',
     });
     expect(await screen.findByText('Cererea a fost trimisă și așteaptă aprobarea.')).toBeVisible();
-    expect(screen.queryByRole('dialog', { name: /Rezervare nouă/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(panel.getByLabelText(/Scopul rezervării/)).toHaveValue('');
 
     await user.click(screen.getByRole('link', { name: 'Rezervările mele' }));
     expect(await screen.findAllByText('Așteaptă coordonatorul')).not.toHaveLength(0);
+  });
+
+  it('completează intervalul din calendar și păstrează grantul și scopul', async () => {
+    const { user, panel } = await openForm();
+    await fillForm(user, panel);
+
+    await user.click(screen.getByRole('button', { name: 'Selectează intervalul 14:00–16:00' }));
+
+    expect(panel.getByLabelText(/Început/)).toHaveValue(
+      TOMORROW.hour(14).format('YYYY-MM-DDTHH:mm'),
+    );
+    expect(panel.getByLabelText(/Sfârșit/)).toHaveValue(
+      TOMORROW.hour(16).format('YYYY-MM-DDTHH:mm'),
+    );
+    expect(panel.getByRole('combobox', { name: /Grant/ })).toHaveTextContent('PN-III-P4-2026');
+    expect(panel.getByLabelText(/Scopul rezervării/)).toHaveValue('Testare traiectorii');
+    expect(screen.getByRole('region', { name: 'Rezervă această resursă' })).toHaveFocus();
   });
 
   it('la 409 arată intervalele libere și mută intervalul pe cel ales', async () => {
@@ -123,19 +154,19 @@ describe('NewReservationDialog', () => {
         ],
       } as Parameters<typeof httpError>[1]),
     );
-    const { user, dialog } = await openDialog();
-    await fillForm(user, dialog);
-    await user.click(dialog.getByRole('button', { name: 'Trimite cererea' }));
+    const { user, panel } = await openForm();
+    await fillForm(user, panel);
+    await user.click(panel.getByRole('button', { name: 'Trimite cererea' }));
 
-    expect(await dialog.findByText('Interval ocupat')).toBeInTheDocument();
-    await user.click(dialog.getByRole('button', { name: '14:00–18:00' }));
+    expect(await panel.findByText('Interval ocupat')).toBeInTheDocument();
+    await user.click(panel.getByRole('button', { name: '14:00–18:00' }));
 
-    expect(dialog.queryByText('Interval ocupat')).not.toBeInTheDocument();
-    expect(dialog.getByLabelText(/Început/)).toHaveValue(
+    expect(panel.queryByText('Interval ocupat')).not.toBeInTheDocument();
+    expect(panel.getByLabelText(/Început/)).toHaveValue(
       TOMORROW.hour(14).format('YYYY-MM-DDTHH:mm'),
     );
     // Durata cerută (2 h) se păstrează.
-    expect(dialog.getByLabelText(/Sfârșit/)).toHaveValue(
+    expect(panel.getByLabelText(/Sfârșit/)).toHaveValue(
       TOMORROW.hour(16).format('YYYY-MM-DDTHH:mm'),
     );
   });
@@ -145,25 +176,25 @@ describe('NewReservationDialog', () => {
     vi.mocked(createReservation).mockRejectedValueOnce(
       httpError(422, { code: 'SOLD_INSUFICIENT', message }),
     );
-    const { user, dialog } = await openDialog();
-    await fillForm(user, dialog, 'PED-2026-11');
+    const { user, panel } = await openForm();
+    await fillForm(user, panel, 'PED-2026-11');
     expect(
-      dialog.getByText('Rezervarea necesită 2 h, dar grantul mai are doar 1 h.'),
+      panel.getByText('Rezervarea necesită 2 h, dar grantul mai are doar 1 h.'),
     ).toBeInTheDocument();
-    await user.click(dialog.getByRole('button', { name: 'Trimite cererea' }));
+    await user.click(panel.getByRole('button', { name: 'Trimite cererea' }));
 
-    expect(await dialog.findByText(message)).toBeInTheDocument();
-    expect(dialog.getByText('Cererea nu poate fi trimisă')).toBeInTheDocument();
+    expect(await panel.findByText(message)).toBeInTheDocument();
+    expect(panel.getByText('Cererea nu poate fi trimisă')).toBeInTheDocument();
     await waitFor(() =>
-      expect(dialog.getByRole('button', { name: 'Trimite cererea' })).toBeEnabled(),
+      expect(panel.getByRole('button', { name: 'Trimite cererea' })).toBeEnabled(),
     );
   });
 
   it('explică de ce nu se poate rezerva fără granturi', async () => {
     vi.mocked(getGrants).mockResolvedValue([]);
-    const { dialog } = await openDialog();
+    const { panel } = await openForm();
 
-    expect(await dialog.findByText(/Nu faci parte din niciun grant/)).toBeInTheDocument();
-    expect(dialog.queryByRole('button', { name: 'Trimite cererea' })).not.toBeInTheDocument();
+    expect(await panel.findByText(/Nu faci parte din niciun grant/)).toBeInTheDocument();
+    expect(panel.queryByRole('button', { name: 'Trimite cererea' })).not.toBeInTheDocument();
   });
 });

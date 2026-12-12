@@ -19,6 +19,7 @@ export function useCreateReservation() {
     onSuccess: async (_reservation, input) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: reservationKeys.all }),
+        queryClient.invalidateQueries({ queryKey: resourceKeys.lists() }),
         queryClient.invalidateQueries({ queryKey: resourceKeys.availability(input.resursaId) }),
       ]);
     },
