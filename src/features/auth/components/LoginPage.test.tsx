@@ -13,7 +13,7 @@ import {
 } from '../api';
 import { INVALID_CREDENTIALS_MESSAGE, SESSION_EXPIRED_MESSAGE } from './LoginPage';
 
-// Catalogul (pagina de după login) cere date de la API; aici contează doar autentificarea.
+// Paginile protejate cer date de la API; aici contează doar autentificarea.
 vi.mock('../../resources/api', () => ({
   getResources: () => Promise.resolve({ page: 0, size: 20, total: 0, items: [] }),
   getLabs: () => Promise.resolve([]),
@@ -21,6 +21,7 @@ vi.mock('../../resources/api', () => ({
 }));
 
 vi.mock('../../reservations/api', () => ({
+  getGrants: () => Promise.resolve([]),
   getMyReservations: () => Promise.resolve({ page: 0, size: 20, total: 0, items: [] }),
 }));
 
@@ -77,7 +78,7 @@ describe('LoginPage', () => {
     expect(login).not.toHaveBeenCalled();
   });
 
-  it('la succes păstrează tokenul, încarcă utilizatorul și deschide Catalogul', async () => {
+  it('la succes păstrează tokenul, încarcă utilizatorul și deschide Dashboardul', async () => {
     vi.mocked(login).mockResolvedValue({
       twoFactorRequired: false,
       tokens: { accessToken: 'jwt-nou', expiresIn: 28800 },
@@ -87,7 +88,7 @@ describe('LoginPage', () => {
     await fillAndSubmit('andrei.popescu@student.usv.ro', 'parola123');
 
     expect(
-      await screen.findByRole('heading', { name: 'Catalog resurse', level: 1 }),
+      await screen.findByRole('heading', { name: 'Bună, Andrei Popescu', level: 1 }),
     ).toBeInTheDocument();
     expect(login).toHaveBeenCalledWith({
       email: 'andrei.popescu@student.usv.ro',
@@ -95,7 +96,6 @@ describe('LoginPage', () => {
     });
     expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBe('jwt-nou');
     expect(getCurrentUser).toHaveBeenCalled();
-    expect(screen.getByText('Andrei Popescu')).toBeInTheDocument();
   });
 
   it('la 401 afișează „E-mail sau parolă incorecte” și nu păstrează niciun token', async () => {
@@ -192,7 +192,7 @@ describe('LoginPage', () => {
     await userEvent.type(await screen.findByLabelText('Cod de verificare'), '012345');
     await userEvent.click(screen.getByRole('checkbox', { name: /Ține minte/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Verifică și continuă' }));
-    await screen.findByRole('heading', { name: 'Catalog resurse' });
+    await screen.findByRole('heading', { name: 'Bună, Andrei Popescu' });
     expect(localStorage.getItem('rrm.deviceToken')).toBe('dispozitiv');
     expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
 
@@ -200,7 +200,7 @@ describe('LoginPage', () => {
     sessionStorage.clear();
     renderWithProviders(routes, '/login');
     await fillAndSubmit('admin@usv.ro', 'parola123');
-    await screen.findByRole('heading', { name: 'Catalog resurse' });
+    await screen.findByRole('heading', { name: 'Bună, Andrei Popescu' });
 
     expect(login).toHaveBeenLastCalledWith({
       email: 'admin@usv.ro',
