@@ -8,7 +8,9 @@ import {
   exchangeSsoCode,
   getCurrentUser,
   login,
+  requestPasswordReset,
   requestTwoFactorEmail,
+  setPassword,
   verifyTwoFactor,
 } from '../api';
 import { INVALID_CREDENTIALS_MESSAGE, SESSION_EXPIRED_MESSAGE } from './LoginPage';
@@ -42,6 +44,42 @@ describe('LoginPage', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it('cere înlocuirea parolei temporare înainte de a porni sesiunea', async () => {
+    const token = 'a'.repeat(43);
+    vi.mocked(login).mockResolvedValue({
+      passwordChangeRequired: true,
+      passwordChangeToken: token,
+    });
+    vi.mocked(setPassword).mockResolvedValue(undefined);
+    renderWithProviders(routes, '/login');
+
+    await fillAndSubmit('invitat@student.usv.ro', 'parola-temporara');
+    expect(await screen.findByRole('heading', { name: 'Creează o parolă nouă' })).toBeVisible();
+    expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+
+    await userEvent.type(screen.getByLabelText(/Parolă nouă/), 'parola-noua-104');
+    await userEvent.type(screen.getByLabelText(/Confirmă parola/), 'parola-noua-104');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvează parola' }));
+
+    expect(setPassword).toHaveBeenCalledWith({ token, parola: 'parola-noua-104' }, true);
+    expect(
+      await screen.findByText('Parola a fost schimbată. Autentifică-te cu parola nouă.'),
+    ).toBeVisible();
+    expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+  });
+
+  it('confirmă solicitarea resetării fără a indica dacă există contul', async () => {
+    vi.mocked(requestPasswordReset).mockResolvedValue(undefined);
+    renderWithProviders(routes, '/login');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Ai uitat parola?' }));
+    await userEvent.type(screen.getByLabelText(/E-mail instituțional/), 'cont@student.usv.ro');
+    await userEvent.click(screen.getByRole('button', { name: 'Trimite linkul' }));
+
+    expect(requestPasswordReset).toHaveBeenCalledWith({ email: 'cont@student.usv.ro' });
+    expect(await screen.findByText(/Dacă există un cont activ/)).toBeVisible();
+  });
 
   it('consumă codul SSO și revine la pagina cerută', async () => {
     sessionStorage.setItem('rrm.sso.target', '/reservations');

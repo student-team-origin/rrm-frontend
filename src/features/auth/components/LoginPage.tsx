@@ -13,6 +13,7 @@ import {
 } from '../../../api/client';
 import { TwoFactorVerification } from './TwoFactorVerification';
 import { LoginBrandPanel } from './LoginBrandPanel';
+import { NewPassword, passwordChanged } from './PasswordPages';
 import { LoginForm } from './LoginForm';
 import { exchangeSsoCode } from '../api';
 import { completeSession } from '../hooks/completeSession';
@@ -31,7 +32,7 @@ export const SESSION_EXPIRED_MESSAGE = 'Sesiunea a expirat. Autentifică-te din 
 const SSO_TARGET_KEY = 'rrm.sso.target';
 const SSO_ERROR_MESSAGE = 'Autentificarea SSO nu a putut fi finalizată. Încearcă din nou.';
 
-type LoginLocationState = { from?: Location } | null;
+type LoginLocationState = { from?: Location; passwordChanged?: boolean } | null;
 
 /**
  * Pagina de autentificare cu e-mail și parolă. După login, utilizatorul revine pe pagina protejată
@@ -56,6 +57,10 @@ export function LoginPage() {
   const handledSso = useRef(false);
   const [ssoPending, setSsoPending] = useState(Boolean(sso.code));
   const [submitError, setSubmitError] = useState<string>();
+  const [passwordToken, setPasswordToken] = useState<string>();
+  const [passwordNotice, setPasswordNotice] = useState(
+    Boolean((location.state as LoginLocationState)?.passwordChanged),
+  );
   const [challengeId, setChallengeId] = useState<string>();
   // Citit la prima randare și șters după afișare, ca mesajul să nu reapară la o vizită ulterioară.
   const [sessionExpired, setSessionExpired] = useState(wasSessionExpired);
@@ -104,8 +109,18 @@ export function LoginPage() {
     setSubmitError(undefined);
     setChallengeId(undefined);
     setSessionExpired(false);
+    setPasswordNotice(false);
     try {
       const response = await loginMutation.mutateAsync(values);
+      if (response.passwordChangeRequired) {
+        form.resetField('parola');
+        if (response.passwordChangeToken) {
+          setPasswordToken(response.passwordChangeToken);
+        } else {
+          setSubmitError('Schimbarea parolei nu a putut fi inițiată. Încearcă din nou.');
+        }
+        return;
+      }
       if (response.twoFactorRequired) {
         if (!response.challengeId) {
           setSubmitError('Verificarea în doi pași nu a putut fi inițiată. Încearcă din nou.');
@@ -122,6 +137,20 @@ export function LoginPage() {
   });
 
   if (ssoPending) return <LinearProgress aria-label="Se verifică autentificarea SSO" />;
+
+  if (passwordToken) {
+    return (
+      <NewPassword
+        initial
+        token={passwordToken}
+        onSuccess={() => {
+          setPasswordToken(undefined);
+          setPasswordNotice(true);
+        }}
+        onBack={() => setPasswordToken(undefined)}
+      />
+    );
+  }
 
   if (challengeId) {
     return (
@@ -165,7 +194,9 @@ export function LoginPage() {
           form={form}
           onSubmit={handleLogin}
           onSso={import.meta.env.VITE_SSO_ENABLED === 'true' ? handleSso : undefined}
-          sessionNotice={sessionExpired ? SESSION_EXPIRED_MESSAGE : undefined}
+          sessionNotice={
+            passwordNotice ? passwordChanged : sessionExpired ? SESSION_EXPIRED_MESSAGE : undefined
+          }
           submitError={submitError}
         />
       </Box>

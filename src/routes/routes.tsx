@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { ApprovalsPage } from '../features/approvals/components/ApprovalsPage';
+import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/components/PasswordPages';
 import { LoginPage } from '../features/auth/components/LoginPage';
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
 import { GrantsPage } from '../features/grants/components/GrantsPage';
@@ -20,6 +21,8 @@ import { NotFoundPage } from '../shared/components/NotFoundPage';
  */
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
+  { path: '/am-uitat-parola', element: <ForgotPasswordPage /> },
+  { path: '/resetare-parola', element: <ResetPasswordPage /> },
   {
     element: <ProtectedRoute />,
     children: [

@@ -8,6 +8,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { Link } from 'react-router-dom';
 import type { FormEventHandler } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import { design } from '../../../theme';
@@ -82,7 +83,7 @@ export function LoginForm({ form, onSubmit, onSso, sessionNotice, submitError }:
             }}
           />
         </Stack>
-        <Button disabled sx={{ alignSelf: 'flex-end' }}>
+        <Button component={Link} to="/am-uitat-parola" sx={{ alignSelf: 'flex-end' }}>
           Ai uitat parola?
         </Button>
         <Button
