@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 import { httpError } from '../../../api/testUtils';
@@ -79,6 +79,43 @@ describe('MyReservationsPage – check-in (TO-46)', () => {
     expect(checkInButton('Osciloscop Rigol')).toBeInTheDocument();
     expect(checkInButton('Placă DigiLab')).not.toBeInTheDocument();
     expect(checkInButton('Imprimantă 3D Prusa MK4')).not.toBeInTheDocument();
+  });
+
+  it('afișează anularea automată fără reload după următoarea rulare a schedulerului', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-12T10:29:00Z'));
+      const approved = reservation(21, 1, 'Aprobata', -29);
+      const schedulerRun = dayjs().add(75, 'second');
+      vi.mocked(getMyReservations).mockImplementation(async () => ({
+        page: 0,
+        size: 20,
+        total: 1,
+        items: [
+          { ...approved, stare: dayjs().isBefore(schedulerRun) ? 'Aprobata' : 'AnulataAutomat' },
+        ],
+      }));
+
+      renderWithProviders(routes, '/reservations');
+      await act(() => vi.advanceTimersByTimeAsync(20));
+      await act(() => vi.advanceTimersByTimeAsync(20));
+      await act(() => vi.advanceTimersByTimeAsync(20));
+      expect(screen.getByText('Aprobată')).toBeInTheDocument();
+      expect(checkInButton('Braț robotic UR5')).toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(60_000));
+      expect(checkInButton('Braț robotic UR5')).not.toBeInTheDocument();
+      expect(screen.getByText('Aprobată')).toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(31_000));
+      expect(screen.getByText('Anulată automat')).toBeInTheDocument();
+      const callsAfterCancellation = vi.mocked(getMyReservations).mock.calls.length;
+
+      await act(() => vi.advanceTimersByTimeAsync(90_000));
+      expect(getMyReservations).toHaveBeenCalledTimes(callsAfterCancellation);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('face check-in și reîncarcă lista', async () => {
