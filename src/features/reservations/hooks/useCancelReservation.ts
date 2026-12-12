@@ -14,7 +14,10 @@ export function useCancelReservation() {
     mutationFn: ({ id, input }: { id: number; input: CancelReservationInput }) =>
       cancelReservation(id, input),
     onSuccess: async (reservation) => {
-      const invalidations = [queryClient.invalidateQueries({ queryKey: reservationKeys.all })];
+      const invalidations = [
+        queryClient.invalidateQueries({ queryKey: reservationKeys.all }),
+        queryClient.invalidateQueries({ queryKey: resourceKeys.lists() }),
+      ];
       if (reservation.resursaId !== undefined) {
         invalidations.push(
           queryClient.invalidateQueries({

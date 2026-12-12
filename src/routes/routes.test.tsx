@@ -10,6 +10,11 @@ vi.mock('../features/resources/api', () => ({
   getResourceCategories: () => Promise.resolve([]),
 }));
 
+vi.mock('../features/reservations/api', () => ({
+  getMyReservations: () => Promise.resolve({ page: 0, size: 20, total: 0, items: [] }),
+  getGrants: () => Promise.resolve([]),
+}));
+
 describe('routes', () => {
   it('afișează Catalog resurse în layout-ul cu meniu', async () => {
     renderWithProviders(routes, '/resources');
@@ -23,11 +28,11 @@ describe('routes', () => {
     expect(await screen.findByRole('link', { name: 'Catalog resurse' })).toBeInTheDocument();
   });
 
-  it('redirecționează „/” la Catalog resurse', async () => {
+  it('redirecționează „/” la Dashboard', async () => {
     renderWithProviders(routes, '/');
 
     expect(
-      await screen.findByRole('heading', { name: 'Catalog resurse', level: 1 }),
+      await screen.findByRole('heading', { name: 'Bună, Andrei Popescu', level: 1 }),
     ).toBeInTheDocument();
   });
 

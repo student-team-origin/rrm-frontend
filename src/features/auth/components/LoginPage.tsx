@@ -21,7 +21,7 @@ import { useLogin } from '../hooks/useLogin';
 import { loginSchema, type LoginFormValues } from '../schemas';
 
 /** Pagina la care se ajunge după login, dacă utilizatorul nu venea de pe o pagină protejată. */
-export const DEFAULT_PAGE = '/resources';
+export const DEFAULT_PAGE = '/dashboard';
 
 /** Mesajul pentru e-mail inexistent sau parolă greșită (backend: 401 `CREDENTIALE_INVALIDE`). */
 export const INVALID_CREDENTIALS_MESSAGE = 'E-mail sau parolă incorecte.';
@@ -36,7 +36,7 @@ type LoginLocationState = { from?: Location; passwordChanged?: boolean } | null;
 
 /**
  * Pagina de autentificare cu e-mail și parolă. După login, utilizatorul revine pe pagina protejată
- * de pe care a fost trimis aici (sau pe Catalog resurse).
+ * de pe care a fost trimis aici (sau pe Dashboard).
  */
 export function LoginPage() {
   const navigate = useNavigate();

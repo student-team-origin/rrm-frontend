@@ -19,7 +19,7 @@ function login(email: string, password: string) {
   cy.get('#login-password').should('be.visible').type(password, { log: false });
   cy.contains('button', 'Intră în cont').click();
   cy.wait('@login').its('response.statusCode').should('eq', 200);
-  cy.location('pathname').should('eq', '/resources');
+  cy.location('pathname').should('eq', '/dashboard');
 }
 
 function approve(purpose: string, status: string) {
@@ -46,6 +46,8 @@ describe('Fluxul de rezervare și aprobare', () => {
       const password = typeof E2E_PASSWORD === 'string' ? E2E_PASSWORD : 'parola123';
 
       login(student, password);
+      cy.contains('a', 'Rezervare nouă').click();
+      cy.location('pathname').should('eq', '/resources');
       cy.get('input[placeholder="Denumire sau specificații"]').type(resource);
       cy.contains('tr', resource).click();
       cy.get('form[aria-labelledby="new-reservation-title"]').within(() => {

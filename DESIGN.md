@@ -60,3 +60,7 @@ Pagina Granturi (TO-81) nu are încă un frame dedicat în Figma. Fiecare grant 
 Pagina Rapoarte (TO-49) nu are încă un frame dedicat în Figma. Filtrele (perioadă, laborator, grant, Resetează) stau pe un singur rând deasupra graficelor. Indicatorii sunt plăci `Paper` conturate, cu valoarea mare și o explicație scurtă. Graficele Recharts au o singură serie fiecare, deci o singură culoare (`primary`) și nicio legendă: bare cu colțurile de date rotunjite la 4px, grilă și axe discrete (`divider`, `text.secondary`), tooltip la hover și eticheta valorii doar la capătul barelor orizontale. Fiecare grafic are și un tabel cu aceleași date, ascuns vizual, pentru cititoarele de ecran. Pictograma din meniu este `InsertChartOutlined` din MUI.
 
 Câmpurile de tarif și cost din prototip nu sunt disponibile în contractul curent. Filtrul „Disponibil la” din Catalog folosește un selector de dată. Afișează resursele active libere pe durata întregii zile în fusul Europe/Bucharest. Calendarul resursei folosește disponibilitatea furnizată deja de API.
+
+## Dashboard personal
+
+Pagina `/dashboard` urmează frame-ul **03 · Dashboard**. Antetul personal și acțiunea „Rezervare nouă” preced indicatorii. Bannerul de check-in apare în fereastra permisă. Rezervările oferă acces la detalii și anulare, iar coloana laterală afișează notificările recente și soldul grantului selectat. Panourile se așază unul sub altul pe ecrane înguste. Indicatorul de disponibilitate folosește aceeași zi calendaristică din Europe/Bucharest ca filtrul Catalogului.
