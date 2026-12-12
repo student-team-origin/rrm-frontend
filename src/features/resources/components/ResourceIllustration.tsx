@@ -1,5 +1,4 @@
 import { Box } from '@mui/material';
-import { design } from '../../../theme';
 
 const layers = [
   ['ground', '86.67% 30.83% 5.56% 33.06%'],
@@ -20,33 +19,26 @@ export function ResourceIllustration() {
       aria-hidden="true"
       sx={{
         position: 'relative',
-        minHeight: { xs: 220, md: design.resourceHeroHeight },
-        overflow: 'hidden',
-        bgcolor: design.resourceHero,
-        borderRadius: `${design.surfaceRadius}px`,
+        width: (theme) => `min(63%, ${theme.spacing(65)})`,
+        aspectRatio: '2 / 1',
       }}
     >
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: { xs: 'translate(-50%, -50%) scale(0.7)', md: 'translate(-50%, -50%)' },
-          width: 516,
-          height: 258,
-        }}
-      >
-        {layers.map(([name, inset, assetOffset]) => (
-          <Box key={name} sx={{ position: 'absolute', inset }}>
-            <Box
-              component="img"
-              src={`/figma/ur5-${name}.svg`}
-              alt=""
-              sx={{ position: 'absolute', inset: assetOffset ?? 0, display: 'block' }}
-            />
-          </Box>
-        ))}
-      </Box>
+      {layers.map(([name, inset, assetOffset]) => (
+        <Box key={name} sx={{ position: 'absolute', inset }}>
+          <Box
+            component="img"
+            src={`/figma/ur5-${name}.svg`}
+            alt=""
+            sx={{
+              position: 'absolute',
+              inset: assetOffset ?? 0,
+              width: '100%',
+              height: '100%',
+              display: 'block',
+            }}
+          />
+        </Box>
+      ))}
     </Box>
   );
 }
