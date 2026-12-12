@@ -6,7 +6,7 @@ import { reservationKeys } from './reservationKeys';
 
 /**
  * Anulează o rezervare (`POST /reservations/{id}/cancel`). După succes reîncarcă rezervările și
- * calendarul resursei, unde intervalul eliberat devine disponibil.
+ * calendarul resursei și invalidează rezultatele filtrate după disponibilitate în catalog.
  */
 export function useCancelReservation() {
   const queryClient = useQueryClient();
@@ -14,9 +14,21 @@ export function useCancelReservation() {
     mutationFn: ({ id, input }: { id: number; input: CancelReservationInput }) =>
       cancelReservation(id, input),
     onSuccess: async (reservation) => {
+      const catalogLists = resourceKeys.lists();
       const invalidations = [
         queryClient.invalidateQueries({ queryKey: reservationKeys.all }),
-        queryClient.invalidateQueries({ queryKey: resourceKeys.lists() }),
+        queryClient.invalidateQueries({
+          queryKey: catalogLists,
+          predicate: ({ queryKey }) => {
+            const filters = queryKey[catalogLists.length];
+            return (
+              typeof filters === 'object' &&
+              filters !== null &&
+              'disponibilLa' in filters &&
+              Boolean(filters.disponibilLa)
+            );
+          },
+        }),
       ];
       if (reservation.resursaId !== undefined) {
         invalidations.push(
