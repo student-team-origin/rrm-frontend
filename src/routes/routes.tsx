@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from 'react-router-dom';
 import { ApprovalsPage } from '../features/approvals/components/ApprovalsPage';
 import { LoginPage } from '../features/auth/components/LoginPage';
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { GrantsPage } from '../features/grants/components/GrantsPage';
 import { ADMIN_ROLES, APPROVER_ROLES } from '../features/auth/roles';
 import { ReportsPage } from '../features/reports/components/ReportsPage';
@@ -27,7 +28,8 @@ export const routes: RouteObject[] = [
         path: '/',
         element: <AppLayout />,
         children: [
-          { index: true, element: <Navigate to="/resources" replace /> },
+          { index: true, element: <Navigate to="/dashboard" replace /> },
+          { path: 'dashboard', element: <DashboardPage /> },
           { path: 'resources', element: <ResourcesPage /> },
           { path: 'resources/:resourceId', element: <ResourceDetailPage /> },
           { path: 'calendar', element: <ResourceCalendarPage /> },
